@@ -643,3 +643,9 @@ Versión celular (pantallas de hasta 860 px); en la compu no cambia nada.
 
 ## Codes 2.29 — Resumen de obra también en PDF
 - En Administración → Resumen, cada obra tiene ahora dos botones: **Excel** y **PDF**. El PDF lleva el mismo diseño que el presupuesto (logo, datos de CODES, barras rojas) con la situación a hoy, ingresos, gastos por proveedor, resultado por mes y el prorrateo con la ganancia estimada.
+
+## Codes 2.30 — Verificación en dos pasos
+- Dueño y contadores ingresan con contraseña **y** un código de 6 números de una app autenticadora (Google/Microsoft Authenticator). La primera vez se muestra un QR para activarla; después solo piden el código.
+- Operario/ingeniero/lector: no es obligatorio.
+- Base: función `mfa_ok()` lista para exigir el código también del lado del servidor (apagada hasta que todos lo activen).
+- Base: se cerraron permisos de usuarios sin sesión y funciones internas (solo las usa el sistema).

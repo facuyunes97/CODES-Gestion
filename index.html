@@ -2461,6 +2461,7 @@ function errAuth(e){const m=(e&&e.message||'').toLowerCase();
   if(m.includes('email not confirmed'))return 'Todavía no confirmaste tu email. Revisá tu casilla (y el correo no deseado).';
   if(m.includes('already registered'))return 'Ya hay un usuario con ese email.';
   if(m.includes('rate limit')||m.includes('too many'))return 'Hubo demasiados intentos. Esperá unos minutos y probá de nuevo.';
+  if(m.includes('totp')||m.includes('mfa')||m.includes('verification'))return 'El código no es correcto o venció. Probá con el que muestra ahora la app (cambia cada 30 segundos).';
   if(m.includes('password'))return 'La contraseña no cumple los requisitos.';
   return 'No se pudo completar: '+(e&&e.message||'error desconocido')+'.'}
 /* ---------- Guardado en Supabase (tiempo real) ----------
@@ -2702,6 +2703,19 @@ function limpiarDatos(){if(SY.ch){sb.removeChannel(SY.ch);SY.ch=null}SY.rt=false
   if(AUTH){S.cuentas=[];S.centros=[];S.terceros=[];S.facturas=[];S.cheques=[];S.trans=[];S.audit=[];S.recop=[];S.eventos=[];S.contratistas=[];S.certifs=[];S.items=[];S.arch=[];S.empresa=null;S.convenios=[];S.escalas=[];S.empleados=[];S.recibos=[];S.rnRec=[];S.rnNot=[];S.rnAdj=[];S.comb=[];S.ace=[];S.arreglos=[];S.anticipos=[];S.czCfg=null;S.pagosCt={};S.imput={};S.precios=Object.fromEntries(Object.keys(ALL_T).map(k=>[k,0]))}}
 const perfilAUsuario=r=>({id:r.id,nombre:r.nombre,apellido:r.apellido||'',iniciales:r.iniciales,email:r.email||'',rol:r.rol,activo:r.activo,alta:(r.created_at||'').slice(0,10)});
 async function cargarPerfiles(){const {data,error}=await sb.from('perfiles').select('*').order('created_at');if(!error&&data)S.usuarios=data.map(perfilAUsuario);return !error}
+/* ---------- Verificación en dos pasos (app autenticadora). Obligatoria para dueño y contadores; el resto la usa solo si la activó ---------- */
+const MFA_OBLIGA=['dueno','contador'];
+async function mfaPaso(rol){
+  const {data:aal}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(aal&&aal.currentLevel==='aal2')return false;
+  const {data:fl}=await sb.auth.mfa.listFactors();
+  const ok=(fl&&fl.totp)||[];
+  if(ok.length){S.sesion=null;S.auth={modo:'mfa',factorId:ok[0].id,f:{code:''}};return true}
+  if(!MFA_OBLIGA.includes(rol))return false;
+  for(const f of ((fl&&fl.all)||[]).filter(x=>x.factor_type==='totp'&&x.status!=='verified'))await sb.auth.mfa.unenroll({factorId:f.id});
+  const {data:en,error}=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'CODES '+Date.now()});
+  if(error)throw error;
+  S.sesion=null;S.auth={modo:'mfa-alta',factorId:en.id,qr:en.totp.qr_code,secret:en.totp.secret,f:{code:''}};return true}
 let _entrando=null;
 function alIniciarSesion(session){if(_entrando)return _entrando;_entrando=_alIniciarSesion(session).finally(()=>{_entrando=null});return _entrando}
 async function _alIniciarSesion(session){
@@ -2711,6 +2725,7 @@ async function _alIniciarSesion(session){
   if(!error&&!data){await sb.rpc('solicitar_acceso');({data,error}=await sb.from('perfiles').select('*').eq('id',session.user.id).maybeSingle())}
   if(error||!data){S.auth={modo:'login',err:'No se encontró tu perfil. Avisale al administrador.'};await sb.auth.signOut();return}
   if(!data.activo){S.sesion=null;S.auth={modo:'pendiente',email:data.email,nombre:data.nombre};render();return}
+  if(S.sesion!==data.id){try{if(await mfaPaso(data.rol)){render();return}}catch(e){S.auth={modo:'login',err:'No se pudo preparar la verificación en dos pasos: '+msgErr(e)};await sb.auth.signOut();render();return}}
   const yo=S.usuarios.find(u=>u.id===data.id)||perfilAUsuario(data);
   if(!S.usuarios.some(u=>u.id===yo.id))S.usuarios.push(yo);
   if(S.sesion!==yo.id){SY.rol=yo.rol;try{await cargarDatos()}catch(e){S.auth={modo:'login',err:'No se pudieron cargar los datos: '+msgErr(e)};render();return}iniciarRealtime();S.sesion=yo.id;S.user=yo.iniciales;S.view=vistaInicial(yo.rol);S.auth={modo:'login'};render();window.scrollTo(0,0);toast('Hola, '+yo.nombre,5000)}
@@ -2730,6 +2745,12 @@ function vLoginAuth(){
    <div class="actions">${btn('ra-volver','Volver','')}${btn('ra-crear','Crear usuario')}</div>`}
   if(A.modo==='olvido')return `<h1>Recuperar contraseña</h1><p class="sub">Te mandamos un email con un link para elegir una nueva.</p>${err}${msg}<form data-form="olvido" novalidate><div class="f"><label for="ra-email">Email</label><input id="ra-email" type="email" data-ra="email" value="${esc(A.f.email)}" autocomplete="email" inputmode="email"></div><button type="submit" hidden></button></form><div class="actions">${btn('ra-volver','Volver','')}${btn('ra-olvido','Enviar link')}</div>`;
   if(A.modo==='nueva')return `<h1>Nueva contraseña</h1>${err}<form data-form="nueva" novalidate style="display:flex;flex-direction:column;gap:12px"><div class="f"><label for="ra-pass">Nueva contraseña</label><input id="ra-pass" type="password" data-ra="pass" value="${esc(A.f.pass)}" autocomplete="new-password"><span class="hint">Mínimo 8 caracteres, con letras y números.</span></div><div class="f"><label for="ra-pass2">Repetir contraseña</label><input id="ra-pass2" type="password" data-ra="pass2" value="${esc(A.f.pass2)}" autocomplete="new-password"></div><button type="submit" hidden></button></form><div class="actions">${btn('ra-nueva','Guardar contraseña')}</div>`;
+  if(A.modo==='mfa'||A.modo==='mfa-alta'){const alta=A.modo==='mfa-alta';
+    const guia=alta?`<p class="sub">Para proteger el sistema, dueño y contadores ingresan con un código además de la contraseña. Se hace una sola vez en cada celular.</p>
+     <ol style="margin:0 0 12px 18px;padding:0;display:flex;flex-direction:column;gap:6px;font-size:.92rem"><li>Instalá una app autenticadora en tu celular: <b>Google Authenticator</b> o <b>Microsoft Authenticator</b>.</li><li>Dentro de la app tocá <b>+</b> y escaneá este código.</li><li>Escribí abajo los 6 números que te muestra la app.</li></ol>
+     <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin:0 0 12px"><img src="${esc(A.qr)}" alt="Código QR para la app autenticadora" style="width:190px;height:190px;background:#fff;padding:8px;border-radius:10px"><details style="font-size:.82rem;max-width:100%"><summary style="cursor:pointer">No puedo escanear el código</summary><span>Cargá esta clave a mano en la app:</span><br><code style="word-break:break-all;user-select:all">${esc(A.secret)}</code></details></div>`
+     :`<p class="sub">Abrí tu app autenticadora y escribí el código de 6 números de <b>CODES</b>.</p>`;
+    return `<h1>${alta?'Activar verificación en dos pasos':'Verificación en dos pasos'}</h1>${guia}${err}<form data-form="mfa" novalidate><div class="f"><label for="ra-code">Código de 6 números</label><input id="ra-code" data-ra="code" value="${esc((A.f&&A.f.code)||'')}" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" style="font-family:var(--f-num);letter-spacing:.3em;font-size:1.3rem;text-align:center" ${A.cargando?'readonly':''}></div><button type="submit" hidden></button></form><div class="actions">${btn('ra-salir','Salir','')}${btn('ra-mfa-ok',alta?'Activar y entrar':'Verificar')}</div>`}
   if(A.modo==='enviado')return `<h1>Revisá tu email</h1><div class="ok-box" role="status">Te mandamos un email a <b>${esc(A.email)}</b> para confirmar la cuenta. Abrilo y tocá el link (mirá también en correo no deseado).<br><br>Después, el administrador tiene que habilitar tu usuario. Cuando lo haga, vas a poder entrar con tu email y contraseña.</div><div class="actions">${btn('ra-volver','Ir al ingreso','')}</div>`;
   if(A.modo==='pendiente')return `<h1>Usuario pendiente</h1><div class="ok-box" role="status">Hola${A.nombre?' '+esc(A.nombre):''}: tu usuario todavía no fue habilitado. Avisale al administrador de CODES para que lo apruebe desde la sección Usuarios.</div><div class="actions">${btn('ra-salir','Salir','')}${btn('ra-reintentar','Ya me habilitaron')}</div>`;
   const F=A.f||{};
@@ -2751,6 +2772,9 @@ async function accionAuth(act){
   if(act==='ra-ver'){const i=document.getElementById('ra-pass'),b=document.querySelector('.passwrap .ver');if(i){const ver=i.type==='password';i.type=ver?'text':'password';if(b){b.textContent=ver?'Ocultar':'Ver';b.setAttribute('aria-pressed',String(ver))}}return}
   if(act==='ra-entrar'){const e=document.getElementById('ra-email'),pw=document.getElementById('ra-pass'),rc=document.getElementById('ra-rec');if(e)F.email=e.value;if(pw)F.pass=pw.value;if(rc){try{localStorage.setItem(REC_KEY,rc.checked?'1':'0')}catch(_){}}}
   if(act==='ra-entrar')return run(async()=>{if(!F.email||!F.pass){A.err='Completá email y contraseña.';return}const {data,error}=await sb.auth.signInWithPassword({email:F.email.trim(),password:F.pass});F.pass='';if(error)throw error;await alIniciarSesion(data.session)});
+  if(act==='ra-mfa-ok')return run(async()=>{const c=document.getElementById('ra-code');if(c)F.code=c.value;const code=String(F.code||'').replace(/\D/g,'');if(code.length!==6){A.err='Escribí los 6 números que muestra la app.';return}
+    const {error}=await sb.auth.mfa.challengeAndVerify({factorId:A.factorId,code});if(error)throw error;
+    const {data}=await sb.auth.getSession();A.factorId=null;await alIniciarSesion(data.session)});
   if(act==='ra-reintentar')return run(async()=>{const {data}=await sb.auth.getSession();await alIniciarSesion(data.session);if(S.auth.modo==='pendiente')A.err='Todavía figura pendiente.'});
   if(act==='ra-olvido')return run(async()=>{if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(F.email||'')){A.err='Cargá un email válido.';return}const {error}=await sb.auth.resetPasswordForEmail(F.email.trim(),{redirectTo:URL_APP});if(error)throw error;A.msg='Listo: si ese email tiene usuario, le llegó un link para elegir una contraseña nueva.'});
   if(act==='ra-nueva')return run(async()=>{if(!passOK(F.pass||'')){A.err='La contraseña tiene que tener al menos 8 caracteres, con letras y números.';return}if(F.pass!==F.pass2){A.err='Las contraseñas no coinciden.';return}const {error}=await sb.auth.updateUser({password:F.pass});if(error)throw error;S.auth={modo:'login',msg:'Contraseña cambiada.'};const {data}=await sb.auth.getSession();await alIniciarSesion(data.session)});
@@ -5320,8 +5344,8 @@ document.addEventListener('change',e=>{const el=e.target;if(el&&el.id==='rn-file
 document.addEventListener('input',e=>{const el=e.target;if(el.dataset&&el.dataset.ra){const F=S.auth.f=S.auth.f||{};F[el.dataset.ra]=el.value;if(S.auth.modo==='registro'&&(el.dataset.ra==='nombre'||el.dataset.ra==='apellido')&&!F._iniManual){F.iniciales=sugerirIniciales(F.nombre||'',F.apellido||'');const i=document.getElementById('ra-iniciales');if(i)i.value=F.iniciales}if(el.dataset.ra==='iniciales')F._iniManual=true;return}});
 /* Aviso de versión nueva: compara contra la página publicada y ofrece actualizar (evita quedar con una versión vieja en el navegador) */
 /* Versión visible del programa: subir en cada entrega (Codes 0.1 → 0.2 … 0.9 → 1.0 → 1.1 … hasta 100). BUILD fuerza el aviso de "versión nueva". */
-const VERSION='Codes 2.29';
-const BUILD='27-nov 19:10';
+const VERSION='Codes 2.30';
+const BUILD='30-nov 12:30';
 async function buscarVersion(){
   if(!REAL||document.getElementById('nuevaver'))return;
   try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const BUILD='([^']+)'/);
@@ -5332,7 +5356,7 @@ async function buscarVersion(){
 }
 setTimeout(buscarVersion,3000);setInterval(buscarVersion,300000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)buscarVersion()});
-document.addEventListener('submit',e=>{const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();accionAuth({login:'ra-entrar',registro:'ra-crear',olvido:'ra-olvido',nueva:'ra-nueva'}[f.dataset.form])});
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();accionAuth({login:'ra-entrar',registro:'ra-crear',olvido:'ra-olvido',nueva:'ra-nueva',mfa:'ra-mfa-ok'}[f.dataset.form])});
 document.addEventListener('input',e=>{const el=e.target;if(!el.dataset||!el.dataset.uf)return;const F=S.reg||S.uForm;if(!F)return;F[el.dataset.uf]=el.value;if((el.dataset.uf==='nombre'||el.dataset.uf==='apellido')&&!F._iniManual){F.iniciales=sugerirIniciales(F.nombre,F.apellido);const i=document.getElementById('uf-iniciales');if(i)i.value=F.iniciales}if(el.dataset.uf==='iniciales')F._iniManual=true});
 document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.uf==='rol'&&S.uForm){S.uForm.rol=el.value}if(el.dataset&&el.dataset.urol&&AUTH){const u=S.usuarios.find(x=>x.id===el.dataset.urol);sb.from('perfiles').update({rol:el.value}).eq('id',u.id).then(async({error})=>{if(error){toast('No se pudo: '+error.message);return}await cargarPerfiles();render();toast(u.iniciales+' ahora es '+ROL_TXT(el.value))});return}
 if(el.dataset&&el.dataset.urol){const u=S.usuarios.find(x=>x.id===el.dataset.urol);u.rol=el.value;S.audit.push({fecha:nowStamp(),ini:S.user,accion:'Cambio de rol',detalle:u.nombre+' '+u.apellido+' → '+ROL_TXT(u.rol),txId:null});toast(u.iniciales+' ahora es '+ROL_TXT(u.rol))}});
