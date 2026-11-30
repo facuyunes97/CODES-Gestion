@@ -660,3 +660,9 @@ Versión celular (pantallas de hasta 860 px); en la compu no cambia nada.
 ## Codes 2.32 — Eliminar presupuestos anulados
 - En Cotizaciones → Presupuestos emitidos, el dueño puede eliminar los presupuestos que están anulados (con confirmación). Los vigentes no se pueden eliminar: primero hay que anularlos.
 - Base: función `pz_eliminar` (solo dueño, solo anulados).
+
+## Codes 2.33 — Rubros y títulos en el presupuesto
+- Cotizaciones: botón "+ Agregar rubro (título)". Los ítems que siguen quedan dentro del rubro y se numeran 3.1, 3.2… El rubro puede mostrar "Subtotal ítem N" al cerrarse (tilde "Mostrar subtotal").
+- "Cerrar rubro" saca del rubro a los ítems que vienen después, que vuelven a numerarse solos. Un rubro sin ítems no sale en el PDF.
+- Botones ↑ ↓ para reordenar ítems y rubros.
+- El PDF y la página de verificación (QR) muestran los rubros y subtotales.
