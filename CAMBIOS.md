@@ -649,3 +649,10 @@ Versión celular (pantallas de hasta 860 px); en la compu no cambia nada.
 - Operario/ingeniero/lector: no es obligatorio.
 - Base: función `mfa_ok()` lista para exigir el código también del lado del servidor (apagada hasta que todos lo activen).
 - Base: se cerraron permisos de usuarios sin sesión y funciones internas (solo las usa el sistema).
+
+## Codes 2.31 — Presupuestos verificables
+- Cada presupuesto que se descarga en PDF queda registrado en la base con número (P-0001…) y código de verificación único. Si el contenido no cambió, se reutiliza el mismo número.
+- El PDF lleva el número, el código y un QR. Al escanearlo se abre una página pública de CODES con los datos reales (comitente, obra, ítems, precios, total) y el estado (vigente / anulado).
+- Cotizaciones → "Presupuestos emitidos": lista con estado y acceso a la verificación. Solo el dueño puede anular (con motivo).
+- Si no se puede registrar el presupuesto, no se genera el PDF.
+- Base: tabla `presupuestos_emitidos` (solo se escribe por función), edge function pública `verificar_presupuesto` (máx. 30 consultas por minuto por conexión).
