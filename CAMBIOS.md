@@ -656,3 +656,7 @@ Versión celular (pantallas de hasta 860 px); en la compu no cambia nada.
 - Cotizaciones → "Presupuestos emitidos": archivo agrupado por fecha (mes) o por cliente, con título de la obra, búsqueda por cliente/título/número/fecha, estado y acceso a la verificación. Solo el dueño puede anular (con motivo).
 - Si no se puede registrar el presupuesto, no se genera el PDF.
 - Base: tabla `presupuestos_emitidos` (solo se escribe por función), edge function pública `verificar_presupuesto` (máx. 30 consultas por minuto por conexión).
+
+## Codes 2.32 — Eliminar presupuestos anulados
+- En Cotizaciones → Presupuestos emitidos, el dueño puede eliminar los presupuestos que están anulados (con confirmación). Los vigentes no se pueden eliminar: primero hay que anularlos.
+- Base: función `pz_eliminar` (solo dueño, solo anulados).
