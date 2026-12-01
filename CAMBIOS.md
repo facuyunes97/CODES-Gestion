@@ -674,3 +674,7 @@ Versión celular (pantallas de hasta 860 px); en la compu no cambia nada.
 
 ## Codes 2.35 — Tarjetas del dólar abren finanzasargy.com
 - Al hacer click en cualquiera de las tarjetas del dólar (Blue u Oficial) se abre https://finanzasargy.com/ en una pestaña nueva.
+
+## Codes 2.36 — Arreglo del botón "Actualizar ahora"
+- El botón recargaba con `?v=hora` y eso chocaba con la verificación de presupuestos (`?v=CÓDIGO`): mostraba la pantalla de verificación con "El código tiene 10 letras y números" y el cartel de versión nueva no se iba. Ahora el botón usa otro parámetro (`?act=`).
+- Si alguien todavía tiene el botón viejo, el sistema reconoce que `?v=` con 13 números es la hora y lo ignora, así que la actualización también funciona desde las versiones 2.31 a 2.35.
