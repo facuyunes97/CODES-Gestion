@@ -666,3 +666,8 @@ Versión celular (pantallas de hasta 860 px); en la compu no cambia nada.
 - "Cerrar rubro" saca del rubro a los ítems que vienen después, que vuelven a numerarse solos. Un rubro sin ítems no sale en el PDF.
 - Botones ↑ ↓ para reordenar ítems y rubros.
 - El PDF y la página de verificación (QR) muestran los rubros y subtotales.
+
+## Codes 2.34 — Dólar blue y oficial en el Inicio
+- Inicio: dos tarjetas nuevas al lado de las cuentas (Blue y Oficial) con venta, compra, variación contra el cierre anterior y gráfico de los últimos 30 días.
+- Se actualizan solas cada 5 minutos (y al volver a la pestaña). Si falla la conexión muestra el último dato con el punto en naranja.
+- Datos de DolarApi.com y ArgentinaDatos a través de la función `cotizaciones` (guarda 3 minutos para no pedir de más). finanzasargy.com no ofrece conexión pública, los valores pueden diferir unos pesos.
