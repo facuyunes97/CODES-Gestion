@@ -671,3 +671,6 @@ Versión celular (pantallas de hasta 860 px); en la compu no cambia nada.
 - Inicio: dos tarjetas nuevas al lado de las cuentas (Blue y Oficial) con venta, compra, variación contra el cierre anterior y gráfico de los últimos 30 días.
 - Se actualizan solas cada 5 minutos (y al volver a la pestaña). Si falla la conexión muestra el último dato con el punto en naranja.
 - Datos de DolarApi.com y ArgentinaDatos a través de la función `cotizaciones` (guarda 3 minutos para no pedir de más). finanzasargy.com no ofrece conexión pública, los valores pueden diferir unos pesos.
+
+## Codes 2.35 — Tarjetas del dólar abren finanzasargy.com
+- Al hacer click en cualquiera de las tarjetas del dólar (Blue u Oficial) se abre https://finanzasargy.com/ en una pestaña nueva.
