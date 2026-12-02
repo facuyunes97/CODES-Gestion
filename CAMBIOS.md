@@ -678,3 +678,15 @@ Versión celular (pantallas de hasta 860 px); en la compu no cambia nada.
 ## Codes 2.36 — Arreglo del botón "Actualizar ahora"
 - El botón recargaba con `?v=hora` y eso chocaba con la verificación de presupuestos (`?v=CÓDIGO`): mostraba la pantalla de verificación con "El código tiene 10 letras y números" y el cartel de versión nueva no se iba. Ahora el botón usa otro parámetro (`?act=`).
 - Si alguien todavía tiene el botón viejo, el sistema reconoce que `?v=` con 13 números es la hora y lo ignora, así que la actualización también funciona desde las versiones 2.31 a 2.35.
+
+## Codes 2.37 — Dólar más al día
+- Las tarjetas del dólar ahora se actualizan cada 1 minuto (antes 5). El punto se pone naranja si pasan más de 5 minutos sin dato nuevo.
+- Los valores vienen de CriptoYa (se mueve al minuto y coincide con finanzasargy). Si falla, usa Bluelytics y después DolarApi. Antes usaba DolarApi, que se atrasaba casi una hora en el blue.
+- Alertas de Telegram del blue: ahora revisan cada minuto con la misma fuente.
+
+## Codes 2.38 — Recibos de pago a proveedores
+- Recibos y Notas: nueva pestaña "Recibos de pago" para dejar constancia de lo que pagamos a proveedores (egresos). Tiene numeración propia, aparte de los recibos de cobro (se puede cambiar el punto de venta y el número inicial).
+- Se puede armar desde un egreso ya cargado (trae proveedor, obra, importe, forma de pago y concepto) o cargarlo a mano.
+- El documento dice "RECIBO DE PAGO · Abonamos a [proveedor]…", con el total pagado y dos firmas: "Por CODES SRL" y "Recibí conforme" (firma, aclaración y DNI del proveedor).
+- Igual que los recibos de cobro: imprimir/PDF, anular (con motivo), eliminar, adjuntar el firmado y verlo en "Archivo firmado". Todo queda en Auditoría.
+- Base de datos: tabla `rn_pagos` y serie `pago` en la numeración.
