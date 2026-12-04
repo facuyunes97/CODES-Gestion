@@ -690,3 +690,11 @@ Versión celular (pantallas de hasta 860 px); en la compu no cambia nada.
 - El documento dice "RECIBO DE PAGO · Abonamos a [proveedor]…", con el total pagado y dos firmas: "Por CODES SRL" y "Recibí conforme" (firma, aclaración y DNI del proveedor).
 - Igual que los recibos de cobro: imprimir/PDF, anular (con motivo), eliminar, adjuntar el firmado y verlo en "Archivo firmado". Todo queda en Auditoría.
 - Base de datos: tabla `rn_pagos` y serie `pago` en la numeración.
+
+## Codes 2.39 — Checklist del día en Calendario
+- Calendario: nuevo panel arriba con la lista del día (tareas, actividades y pagos). Se anota con título, día, hora opcional y, en los pagos, importe en pesos o dólares.
+- Cada renglón se tilda como hecho (queda registrado quién y cuándo). Lo que no se tilda queda pendiente y aparece en "Atrasadas sin hacer" hasta que se haga o se elimine.
+- Las anotaciones también se ven dentro de cada día del calendario (☐ pendiente, ☑ hecha, contorno rojo si está atrasada); tocarlas abre ese día en la lista. Flechas para ir al día anterior o siguiente.
+- Muestra "X de Y hechas" y el total de pagos pendientes del día. Dueño y contadores cargan, tildan y eliminan; el lector solo mira.
+- Es solo del sistema (no pasa al Google Calendar). Queda en Auditoría.
+- Base de datos: tabla `calendario_tareas` (con permisos, autor y auditoría).
