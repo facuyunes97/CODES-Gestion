@@ -698,3 +698,15 @@ Versión celular (pantallas de hasta 860 px); en la compu no cambia nada.
 - Muestra "X de Y hechas" y el total de pagos pendientes del día. Dueño y contadores cargan, tildan y eliminan; el lector solo mira.
 - Es solo del sistema (no pasa al Google Calendar). Queda en Auditoría.
 - Base de datos: tabla `calendario_tareas` (con permisos, autor y auditoría).
+
+## Codes 2.40 — Varios conceptos no remunerativos en el recibo
+- Emisión de recibos: botón "+ Otro concepto no remunerativo". El contador agrega los conceptos que necesite, cada uno con su monto y su detalle, y los quita con "Quitar".
+- El campo "No remunerativo ($)" de siempre queda igual; los nuevos se suman abajo, uno por fila.
+- Cada concepto aparece como un renglón propio en la liquidación y en el recibo impreso, bajo "Total no remunerativo".
+- Como corresponde, no pagan aportes ni contribuciones: suman al neto y al costo laboral, no al total remunerativo.
+- Quedan guardados dentro del recibo emitido, así que el recibo se reimprime siempre igual.
+- Casilla **"Toda la quincena"** en cada concepto: al tildarla queda cargado solo en todos los recibos de ese período y esa liquidación (mensual, 1.ª o 2.ª quincena). No hay que escribirlo empleado por empleado.
+- Con la casilla tildada, si se cambia el monto o el detalle, el cambio vale para los recibos que falten emitir de esa quincena. Los ya emitidos no se tocan.
+- Destildarla deja el concepto solo en ese recibo y lo saca del resto. "Quitar" lo saca únicamente del recibo que se está armando.
+- Los conceptos de la quincena se comparten entre los contadores en tiempo real y quedan en Auditoría.
+- Base de datos: tabla `sueldos_norem_fijos` (con permisos, autor y auditoría), con un concepto por período, liquidación y detalle.
