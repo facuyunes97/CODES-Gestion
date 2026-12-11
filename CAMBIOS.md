@@ -731,3 +731,8 @@ Versión celular (pantallas de hasta 860 px); en la compu no cambia nada.
 - Automático: si en pantalla hay más de 3 meses, arrancan cerrados todos menos el más nuevo, para que la lista no se haga interminable. Con 3 meses o menos arrancan todos abiertos.
 - Cerrar un mes no cambia los totales de abajo: siguen contando todo lo que filtraste.
 - Vale para Transacciones, el detalle del Resumen y los Movimientos de cada cuenta.
+
+## Codes 2.44 — La agrupación por mes queda siempre activa
+- Se sacó el botón «Agrupar por mes»: ahora las transacciones siempre se ven agrupadas por mes, de más nuevo a más viejo, con solapas que se abren y se cierran (más de 3 meses: cerrados todos menos el más nuevo).
+- Vale en Transacciones, en el detalle del Resumen y en los Movimientos de cada cuenta. «Últimas transacciones» de Inicio sigue en lista simple.
+- «Agrupar por centro» sigue existiendo: al activarlo reemplaza a la agrupación por mes.
