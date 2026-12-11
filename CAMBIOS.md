@@ -725,3 +725,9 @@ Versión celular (pantallas de hasta 860 px); en la compu no cambia nada.
 - En el libro de cada cuenta (Transacciones con una cuenta elegida) las filas estaban de la más vieja a la más nueva, así que lo último quedaba al final. Ahora lo más nuevo va arriba. El saldo de cada fila no cambia y el pie sigue mostrando el saldo final.
 - Lo mismo en el detalle del Resumen y en los Movimientos de cada cuenta (ahí el "Saldo inicial" pasa al final de la lista).
 - Botón nuevo «Agrupar por mes» en Transacciones y en el resumen de cada cuenta. Pone un título por mes (por ejemplo «Abril - 2026») con la cantidad, los ingresos y los egresos de ese mes. Se puede usar o no, y no se mezcla con «Agrupar por centro».
+
+## Codes 2.43 — Los meses agrupados se abren y se cierran
+- En «Agrupar por mes» cada título de mes es una solapa: se toca para abrir o cerrar sus asientos (también con Enter desde el teclado). Lleva una flecha ▸ cerrado / ▾ abierto.
+- Automático: si en pantalla hay más de 3 meses, arrancan cerrados todos menos el más nuevo, para que la lista no se haga interminable. Con 3 meses o menos arrancan todos abiertos.
+- Cerrar un mes no cambia los totales de abajo: siguen contando todo lo que filtraste.
+- Vale para Transacciones, el detalle del Resumen y los Movimientos de cada cuenta.
