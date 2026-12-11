@@ -720,3 +720,8 @@ Versión celular (pantallas de hasta 860 px); en la compu no cambia nada.
 - Los cheques de terceros no cambian: entran y salen de la cartera como antes.
 - Efecto al subir: el saldo de Banco Patagonia sube $130.192.388, que es la plata de los 21 cheques emitidos todavía sin debitar.
 - Base de datos: la vista `v_saldo_cuentas` sigue la misma regla y suma la columna `cheques_a_debitar`.
+
+## Codes 2.42 — Transacciones de la más nueva a la más vieja, y agrupadas por mes
+- En el libro de cada cuenta (Transacciones con una cuenta elegida) las filas estaban de la más vieja a la más nueva, así que lo último quedaba al final. Ahora lo más nuevo va arriba. El saldo de cada fila no cambia y el pie sigue mostrando el saldo final.
+- Lo mismo en el detalle del Resumen y en los Movimientos de cada cuenta (ahí el "Saldo inicial" pasa al final de la lista).
+- Botón nuevo «Agrupar por mes» en Transacciones y en el resumen de cada cuenta. Pone un título por mes (por ejemplo «Abril - 2026») con la cantidad, los ingresos y los egresos de ese mes. Se puede usar o no, y no se mezcla con «Agrupar por centro».
