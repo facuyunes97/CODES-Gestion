@@ -710,3 +710,13 @@ Versión celular (pantallas de hasta 860 px); en la compu no cambia nada.
 - Destildarla deja el concepto solo en ese recibo y lo saca del resto. "Quitar" lo saca únicamente del recibo que se está armando.
 - Los conceptos de la quincena se comparten entre los contadores en tiempo real y quedan en Auditoría.
 - Base de datos: tabla `sueldos_norem_fijos` (con permisos, autor y auditoría), con un concepto por período, liquidación y detalle.
+
+## Codes 2.41 — Los cheques diferidos salen del banco el día que se marcan pagados
+- Un cheque o echeq propio ya no descuenta la plata el día que se carga la transacción. El banco baja recién cuando en Cheques y Echeqs se toca **"Ya se pagó"**.
+- "Deshacer" devuelve la plata al banco. Un cheque rechazado o anulado nunca descuenta.
+- En Inicio, la tarjeta de la cuenta lleva un cartel con el ícono del cheque que solo avisa cuántos hay a debitar, sin importes, así no crece cuando son muchos.
+- Al entrar a la cuenta hay un apartado propio: saldo en el banco, comprometido en cheques, queda libre, y la lista de cheques con fecha de pago, número, concepto e importe.
+- En el Resumen por período, el egreso del cheque se cuenta en la fecha de pago del cheque, no en la de la transacción. Así el saldo final del Resumen coincide con el de Inicio.
+- Los cheques de terceros no cambian: entran y salen de la cartera como antes.
+- Efecto al subir: el saldo de Banco Patagonia sube $130.192.388, que es la plata de los 21 cheques emitidos todavía sin debitar.
+- Base de datos: la vista `v_saldo_cuentas` sigue la misma regla y suma la columna `cheques_a_debitar`.
