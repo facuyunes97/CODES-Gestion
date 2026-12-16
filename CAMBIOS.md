@@ -736,3 +736,14 @@ Versión celular (pantallas de hasta 860 px); en la compu no cambia nada.
 - Se sacó el botón «Agrupar por mes»: ahora las transacciones siempre se ven agrupadas por mes, de más nuevo a más viejo, con solapas que se abren y se cierran (más de 3 meses: cerrados todos menos el más nuevo).
 - Vale en Transacciones, en el detalle del Resumen y en los Movimientos de cada cuenta. «Últimas transacciones» de Inicio sigue en lista simple.
 - «Agrupar por centro» sigue existiendo: al activarlo reemplaza a la agrupación por mes.
+
+## Codes 2.45 — Regla de oro: un cheque o echeq propio solo resta cuando se da por pagado
+- Los libros de cuenta (Transacciones con una cuenta elegida y el resumen de cada cuenta) ya no restan los cheques y echeqs propios que siguen emitidos. Antes el saldo final de la cuenta los restaba aunque Inicio no, y no coincidían.
+- Cuando se marca «Ya se pagó», el movimiento aparece en la cuenta con la fecha de pago del cheque, no con la de la transacción.
+- Base de datos: un movimiento interno con medio «Otro» puede indicar una sola cuenta. Sirve para ajustes de saldo que mueven la cuenta sin contar como ingreso ni egreso.
+- Ajuste único cargado el 14/12 (Nº 2057): $120.389.230,86 en Banco Patagonia, para que el saldo quede igual al del banco ($90.999.377,60 informado por FY) con la regla nueva. Los contadores ya no deben cargar ajustes por echeqs cargados.
+
+## Codes 2.46 — La nota impresa sale sin «NOTA» ni número y fecha
+- En la nota impresa o en el PDF ya no figura el título «NOTA» ni el bloque con Número y Fecha. Queda el logo, los datos de CODES, la fecha con el lugar («Santiago del Estero, 16 de diciembre de 2026») y el texto.
+- El número y la fecha siguen en el sistema para el control interno: arriba de la vista previa y del documento hay una franja amarilla «Control interno» que no se imprime, y la lista de notas emitidas los sigue mostrando.
+- Los recibos no cambiaron.
