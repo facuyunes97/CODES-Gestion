@@ -758,3 +758,9 @@ Versión celular (pantallas de hasta 860 px); en la compu no cambia nada.
 - Al pasar la hora el botón desaparece. El dueño puede editar siempre, mientras la nota no esté anulada.
 - El formulario avisa hasta qué hora se puede corregir.
 - Base de datos: función `rn_nota_editar`, que controla la hora en el servidor, así que no se puede saltear cambiando el reloj del equipo. Cada edición queda en la Auditoría como «Modificación».
+
+## Codes 2.49 — PDF del resumen de obra sin prorrateo, y otro botón con prorrateo
+- En Resumen por obra, el botón «PDF» ahora baja solo el resumen: situación a hoy, ingresos, gastos por proveedor y resultado por mes. Ya no trae el prorrateo.
+- Al lado hay un botón nuevo, «PDF + prorrateo», que agrega la estimación de lo que falta cobrar y la ganancia, como antes.
+- La nota al pie solo habla del prorrateo cuando el PDF lo incluye.
+- El PDF sin prorrateo cierra con un recuadro «Resultado de la obra al [fecha]» (ingreso neto menos gastos).
