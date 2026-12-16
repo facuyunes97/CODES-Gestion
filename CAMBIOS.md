@@ -752,3 +752,9 @@ Versión celular (pantallas de hasta 860 px); en la compu no cambia nada.
 - Cartas con letra de documento formal (serif), márgenes más amplios y texto justificado con sangría en cada párrafo, sin cortar las palabras al final de la línea.
 - Orden de una carta formal: fecha y lugar a la derecha con punto final, destinatario con «S / D», «Ref.:» en negrita, el saludo «De nuestra mayor consideración:», el texto, el cierre «Sin otro particular, saludamos a Ud. muy atentamente.» y la firma con el nombre en negrita, el cargo y la empresa.
 - Se acomoda solo lo que se tipea: espacios dobles, espacio antes de la coma o el punto, y las comillas hechas con dos apóstrofes pasan a comillas dobles (“ ”). El contenido no se cambia.
+
+## Codes 2.48 — Los contadores pueden editar una nota hasta 1 hora después de emitirla
+- En Recibos y Notas > Notas aparece el botón «Editar» en cada fila y al abrir el documento, mientras no haya pasado una hora desde que se emitió. Los contadores pueden corregir la fecha, el destinatario, el asunto, el texto, la obra y la firma. El número no cambia.
+- Al pasar la hora el botón desaparece. El dueño puede editar siempre, mientras la nota no esté anulada.
+- El formulario avisa hasta qué hora se puede corregir.
+- Base de datos: función `rn_nota_editar`, que controla la hora en el servidor, así que no se puede saltear cambiando el reloj del equipo. Cada edición queda en la Auditoría como «Modificación».
