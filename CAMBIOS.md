@@ -747,3 +747,8 @@ Versión celular (pantallas de hasta 860 px); en la compu no cambia nada.
 - En la nota impresa o en el PDF ya no figura el título «NOTA» ni el bloque con Número y Fecha. Queda el logo, los datos de CODES, la fecha con el lugar («Santiago del Estero, 16 de diciembre de 2026») y el texto.
 - El número y la fecha siguen en el sistema para el control interno: arriba de la vista previa y del documento hay una franja amarilla «Control interno» que no se imprime, y la lista de notas emitidas los sigue mostrando.
 - Los recibos no cambiaron.
+
+## Codes 2.47 — La nota con formato formal
+- Cartas con letra de documento formal (serif), márgenes más amplios y texto justificado con sangría en cada párrafo, sin cortar las palabras al final de la línea.
+- Orden de una carta formal: fecha y lugar a la derecha con punto final, destinatario con «S / D», «Ref.:» en negrita, el saludo «De nuestra mayor consideración:», el texto, el cierre «Sin otro particular, saludamos a Ud. muy atentamente.» y la firma con el nombre en negrita, el cargo y la empresa.
+- Se acomoda solo lo que se tipea: espacios dobles, espacio antes de la coma o el punto, y las comillas hechas con dos apóstrofes pasan a comillas dobles (“ ”). El contenido no se cambia.
