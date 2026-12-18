@@ -764,3 +764,9 @@ Versión celular (pantallas de hasta 860 px); en la compu no cambia nada.
 - Al lado hay un botón nuevo, «PDF + prorrateo», que agrega la estimación de lo que falta cobrar y la ganancia, como antes.
 - La nota al pie solo habla del prorrateo cuando el PDF lo incluye.
 - El PDF sin prorrateo cierra con un recuadro «Resultado de la obra al [fecha]» (ingreso neto menos gastos).
+
+## Codes 2.50 — El fondo de cese laboral no incluye el SAC
+- En Control Sueldos, al liquidar con SAC (aguinaldo), el fondo de cese laboral (Ley 22.250) se calcula solo sobre lo trabajado. El SAC queda afuera de la base de ese aporte.
+- La línea del fondo de cese aclara «sin SAC» cuando se descontó un aguinaldo de la base. Las demás contribuciones (seguridad social, obra social, ART, sindicato, cámaras) siguen calculándose sobre el total, SAC incluido.
+- Si una liquidación tiene solo SAC y nada trabajado, no lleva fondo de cese.
+- Los recibos ya emitidos no cambian; vale para las liquidaciones nuevas.
