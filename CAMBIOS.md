@@ -770,3 +770,17 @@ Versión celular (pantallas de hasta 860 px); en la compu no cambia nada.
 - La línea del fondo de cese aclara «sin SAC» cuando se descontó un aguinaldo de la base. Las demás contribuciones (seguridad social, obra social, ART, sindicato, cámaras) siguen calculándose sobre el total, SAC incluido.
 - Si una liquidación tiene solo SAC y nada trabajado, no lleva fondo de cese.
 - Los recibos ya emitidos no cambian; vale para las liquidaciones nuevas.
+
+## Codes 2.51 — Menos recargas y reintentos cuando la base corta un pedido
+- Antes, cada cambio que hacía cualquier persona (por ejemplo emitir un recibo de sueldo) hacía que todas las pantallas abiertas volvieran a bajar todas las transacciones. Con varias personas cargando a la vez, la base se saturaba, cortaba algunos pedidos por tiempo y el sistema se quedaba sin datos.
+- Ahora, si lo que cambió son solo los sueldos (empleados, escalas, convenios, recibos), se vuelven a bajar solo los sueldos.
+- Para los demás cambios, cada pantalla espera un instante distinto antes de actualizar, así no piden todas en el mismo momento.
+- Si la base corta un pedido por tiempo o hay un corte de red, el sistema reintenta hasta 3 veces antes de dar error. Los errores de permisos no se reintentan.
+
+## Codes 2.52 — Columna Ref (conciliado con la realidad)
+- Nueva columna «Ref» entre Cliente / Proveedor y Centro en Transacciones, y entre Concepto y Centro en el resumen de cada cuenta. Los contadores y el dueño la tildan en los movimientos que ya coinciden con el banco o la caja; los demás usuarios la ven pero no la pueden tocar.
+- Al pasar el mouse por la tilde se ve quién la marcó y cuándo.
+- En el resumen de cada banco o caja (Inicio > «Ver resumen») hay una línea chica arriba de los movimientos con «Ref ▾» y cuántos tienen Ref. Lo normal es tildar de a uno. Si hace falta marcar de a muchos, «Ref ▾» abre: lo que se ve con los filtros y fechas actuales, todos los movimientos de la cuenta, o un centro de costo elegido. Cada opción tiene su «Quitar».
+- Es una marca por transacción: un movimiento interno entre dos cuentas aparece con Ref en las dos.
+- El Excel de Transacciones y el de cada cuenta suman la columna «Ref».
+- Base de datos: tabla nueva `transaccion_ref` (quién y cuándo marcó), solo contadores y dueño pueden marcar y quitar. Los cambios de Ref se actualizan en las otras pantallas sin recargar todas las transacciones.

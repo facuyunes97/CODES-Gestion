@@ -551,6 +551,8 @@ tfoot tr.ft td{font-size:12px;letter-spacing:.06em;text-transform:uppercase;colo
 tfoot td.num{font-size:15px}
 /* Selección múltiple, edición y confirmaciones */
 .pk,.rcpk{width:38px;text-align:center;padding-right:0!important;cursor:pointer}
+.refbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 16px 10px}.refopc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%}.refopc i{width:1px;height:18px;background:var(--line,#d9d9d9)}.refopc select{height:30px;font-size:13px}
+.refc{text-align:center;width:46px}.refc input{width:18px;height:18px;accent-color:var(--ok);cursor:pointer;vertical-align:middle}.refc input:disabled{cursor:not-allowed;opacity:.5}
 .pk input,.rcpk input{width:18px;height:18px;accent-color:var(--brand);cursor:pointer;vertical-align:middle}
 tr.picked td{background:var(--warn-soft)}
 .pickbar{position:sticky;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--side);color:var(--side-ink);padding:10px 14px;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.3);border:1px solid var(--line-2)}
@@ -1053,7 +1055,7 @@ const mesTxt=ym=>{const [y,m]=ym.split('-');return MESES[+m-1]+' '+y};
 
 /* ---------- Datos de ejemplo ---------- */
 const S={
- user:'FY',view:'inicio',filtro:'todas',q:'',sel:null,confirm:null,errors:[],
+ refs:{},user:'FY',view:'inicio',filtro:'todas',q:'',sel:null,confirm:null,errors:[],
  audY:TODAY.slice(0,4),audM:TODAY.slice(5,7),audTx:{},ctaF:'todas',ccTipo:'',ccF:'',usrF:'',agrup:false,mesOv:{},bancoF:'',factF:'todas',nfFac:null,recop:[],recopF:'pendiente',recopSel:{},recopEd:null,recopConf:null,recopTh:{},calMes:TODAY.slice(0,7),calF:'todos',tf:{tipo:'tarea',titulo:'',fecha:TODAY,hora:'',monto:'',moneda:'ARS'},tDia:TODAY,tarDel:null,agMes:TODAY.slice(0,7),agF:'todos',ef:null,eventos:[],chqFiltro:'vigentes',ivaMes:null,
  rDesde:(()=>{const [y,m]=TODAY.split('-').map(Number);const py=m===1?y-1:y,pm=m===1?12:m-1;return py+'-'+String(pm).padStart(2,'0')+'-01'})(),rHasta:TODAY,rCc:'',ccForm:null,ccWarn:null,finConf:null,idcRate:0.6,cv:null,sesion:null,reg:null,uForm:null,auth:{modo:'cargando',f:{}},
  usuarios:[
@@ -1412,7 +1414,7 @@ function txTotales(list){const act=list.filter(t=>t.estado==='activa');
 function txFiltroTxt(){const p=[];if(S.filtro!=='todas')p.push({entrada:'ingresos',salida:'egresos',interna:'internos',inicial:'existencia inicial'}[S.filtro]);if(S.ctaF!=='todas')p.push(ctaNombre());if(S.ccF&&centro(S.ccF))p.push('centro '+centro(S.ccF).codigo);else if(S.ccTipo)p.push('centros tipo '+(CC_TIPOS[S.ccTipo]||S.ccTipo).toLowerCase());if(S.usrF){const u=S.usuarios.find(x=>x.iniciales===S.usrF);p.push('usuario '+(u?u.nombre+' '+u.apellido:S.usrF))}if(S.q)p.push('búsqueda «'+S.q+'»');return p.join(' · ')}
 function txFoot(list,ids){
   if(!list.length)return '';
-  const T=txTotales(list),pre=pkCols(8),post=ids?3:2,mon=S.ctaF==='cajausd'?'USD':'ARS',flt=txFiltroTxt();
+  const T=txTotales(list),pre=pkCols(9),post=ids?3:2,mon=S.ctaF==='cajausd'?'USD':'ARS',flt=txFiltroTxt();
   const fila=(l,v,col,m)=>`<tr><td colspan="${pre}" style="text-align:right">${l}</td><td class="num" ${col?`style="color:${col}"`:''}>${money(v,m)}</td><td colspan="${post}"></td></tr>`;
   const U=T.usd,sufP=T.hayUsd?' en pesos':'',blq=(x,m,suf)=>fila('Total ingresos'+suf,x.ing,'var(--ok)',m)+fila('Total egresos'+suf,x.egr,'var(--brand)',m)+fila('Resultado (ingresos − egresos)'+suf,x.res,x.res<0?'var(--bad)':'var(--ok)',m)+fila('Movimientos internos'+suf,x.int,'',m);
   return `<tfoot><tr class="ft"><td colspan="${pre+1+post}">Totales · ${T.cant} transacci${T.cant===1?'ón':'ones'}${T.anul?' ('+T.anul+' anulada'+(T.anul===1?'':'s')+', no suma'+(T.anul===1?'':'n')+')':''}${flt?' · '+esc(flt):''}</td></tr>`+
@@ -1427,15 +1429,15 @@ function agruparMesTx(list){
   const g=new Map();list.forEach(t=>{const k=t.fecha.slice(0,7);(g.get(k)||g.set(k,[]).get(k)).push(t)});
   const yms=[...g.keys()].sort().reverse();return yms.flatMap(ym=>{const ts=g.get(ym),act=ts.filter(t=>t.estado==='activa');
     return [{_gm:1,ym,ab:mesAbierto(ym,yms),n:ts.length,ing:sum(act.filter(t=>t.tipo==='entrada'),t=>montoT(t)*t.tc),egr:sum(act.filter(t=>t.tipo==='salida'),t=>t.total*t.tc),mov:sum(ts,t=>t._mov||0)},...(mesAbierto(ym,yms)?ts:[])]})}
-const mesRow=(g,ids,mon)=>mesCab(g.ym,g.ab,`<span class="sub">${g.n} transacci${g.n===1?'ón':'ones'} · Ingresos ${money(g.ing)} · Egresos ${money(g.egr)}${ids?' · Movimiento en la cuenta '+money(g.mov,mon):''}${g.ab?'':' · tocá para abrir'}</span>`,pkCols(12));
-const grupoRow=g=>`<tr class="mesrow"><td colspan="${pkCols(12)}"><b>${esc(g.cc?g.cc.codigo+' · '+g.cc.nombre:'—')}</b> <span class="sub">${esc(CC_TIPOS[g.cc?.tipo]||'')} · ${g.n} transacci${g.n===1?'ón':'ones'} · Ingresos ${money(g.ing)} · Egresos ${money(g.egr)}</span></td></tr>`;
+const mesRow=(g,ids,mon)=>mesCab(g.ym,g.ab,`<span class="sub">${g.n} transacci${g.n===1?'ón':'ones'} · Ingresos ${money(g.ing)} · Egresos ${money(g.egr)}${ids?' · Movimiento en la cuenta '+money(g.mov,mon):''}${g.ab?'':' · tocá para abrir'}</span>`,pkCols(13));
+const grupoRow=g=>`<tr class="mesrow"><td colspan="${pkCols(13)}"><b>${esc(g.cc?g.cc.codigo+' · '+g.cc.nombre:'—')}</b> <span class="sub">${esc(CC_TIPOS[g.cc?.tipo]||'')} · ${g.n} transacci${g.n===1?'ón':'ones'} · Ingresos ${money(g.ing)} · Egresos ${money(g.egr)}</span></td></tr>`;
 function txTable(list,ids,plano){
   if(!list.length)return '<div class="empty">No hay transacciones con ese filtro.</div>';
   const mon=S.ctaF==='cajausd'?'USD':'ARS';
-  return `<div class="tw"><table><thead><tr>${pkHead('trans',list.map(t=>t.id))}<th>Nº</th><th>Fecha</th><th>Tipo</th><th>Concepto</th><th>Cliente / Proveedor</th><th>Centro</th><th>Forma de pago</th><th>Factura</th><th class="num">Total</th>${ids?'<th class="num">Mov. en cuenta</th><th class="num">Saldo</th>':'<th>Cuadre</th>'}<th>Usr</th></tr></thead><tbody>${
+  return `<div class="tw"><table><thead><tr>${pkHead('trans',list.map(t=>t.id))}<th>Nº</th><th>Fecha</th><th>Tipo</th><th>Concepto</th><th>Cliente / Proveedor</th>${refTh()}<th>Centro</th><th>Forma de pago</th><th>Factura</th><th class="num">Total</th>${ids?'<th class="num">Mov. en cuenta</th><th class="num">Saldo</th>':'<th>Cuadre</th>'}<th>Usr</th></tr></thead><tbody>${
    (plano?list:S.agrup&&!ids?agruparTx(list):agruparMesTx(list)).map(t=>{if(t._gm)return mesRow(t,ids,mon);if(t._g)return grupoRow(t);const d=cuadreTx(t);const tr=tercero(t.terceroId);const medios=[...new Set(t.pagos.map(p=>medioTxt[p.medio]))].join(', ');
    const fac=t.facts.length?t.facts.map(f=>nroFact(factura(f.facturaId))).join('<br>'):(t.tipo==='interna'||t.tipo==='inicial'||t.auto?'<span class="sub">—</span>':t.conFact==='no'?'Sin fact.':t.conFact==='si'?'<span class="sub">Con fact., sin cargar</span>':'<span class="sub">Sin definir</span>');
-   return `<tr class="click ${S.sel===t.id?'sel':''} ${t.estado==='anulada'?'void':''} ${isPicked('trans',t.id)?'picked':''}" data-tx="${t.id}" tabindex="0">${pkCell('trans',t.id)}<td class="mono">${t.numero}</td><td class="mono">${fd(t.fecha)}</td><td>${t.estado==='anulada'?'<span class="pill p-mute">Anulada</span>':tipoPill(t.tipo)}${t.auto==='idc'?'<br><span class="pill p-warn" style="margin-top:4px">Imp. D/C</span>':''}</td><td>${esc(t.concepto)}</td><td>${tr?esc(tr.razon):'<span class="sub">Movimiento interno</span>'}</td><td><b>${esc(centro(t.ccId).codigo)}</b></td><td>${medios}${t.rets.length?'<br><span class="sub">+ '+t.rets.length+' ret./perc.</span>':''}</td><td class="mono">${fac}</td><td class="num">${money(montoT(t),t.moneda)}${retOkT(t)?`<br><span class="sub">Bruto ${money(t.total,t.moneda)}</span>`:t.tipo==='entrada'&&t.rets.length?`<br><span class="sub" style="color:var(--warn,#e0a030)">Ret. sin aprobar</span>`:''}</td>${ids?`<td class="num" style="color:${t._mov<0?'var(--bad)':'var(--ok)'}">${money(t._mov,mon)}</td><td class="num">${money(t._run,mon)}</td>`:`<td>${Math.abs(d)<0.005?'<span class="pill p-ok">OK</span>':'<span class="pill p-warn">Dif. '+money(d,t.moneda)+'</span>'}</td>`}<td class="mono">${t.user}</td></tr>`}).join('')}</tbody>${txFoot(list,ids)}</table></div>`;
+   return `<tr class="click ${S.sel===t.id?'sel':''} ${t.estado==='anulada'?'void':''} ${isPicked('trans',t.id)?'picked':''}" data-tx="${t.id}" tabindex="0">${pkCell('trans',t.id)}<td class="mono">${t.numero}</td><td class="mono">${fd(t.fecha)}</td><td>${t.estado==='anulada'?'<span class="pill p-mute">Anulada</span>':tipoPill(t.tipo)}${t.auto==='idc'?'<br><span class="pill p-warn" style="margin-top:4px">Imp. D/C</span>':''}</td><td>${esc(t.concepto)}</td><td>${tr?esc(tr.razon):'<span class="sub">Movimiento interno</span>'}</td>${refTd(t.id)}<td><b>${esc(centro(t.ccId).codigo)}</b></td><td>${medios}${t.rets.length?'<br><span class="sub">+ '+t.rets.length+' ret./perc.</span>':''}</td><td class="mono">${fac}</td><td class="num">${money(montoT(t),t.moneda)}${retOkT(t)?`<br><span class="sub">Bruto ${money(t.total,t.moneda)}</span>`:t.tipo==='entrada'&&t.rets.length?`<br><span class="sub" style="color:var(--warn,#e0a030)">Ret. sin aprobar</span>`:''}</td>${ids?`<td class="num" style="color:${t._mov<0?'var(--bad)':'var(--ok)'}">${money(t._mov,mon)}</td><td class="num">${money(t._run,mon)}</td>`:`<td>${Math.abs(d)<0.005?'<span class="pill p-ok">OK</span>':'<span class="pill p-warn">Dif. '+money(d,t.moneda)+'</span>'}</td>`}<td class="mono">${t.user}</td></tr>`}).join('')}</tbody>${txFoot(list,ids)}</table></div>`;
 }
 function vTrans(){
   const {list,ids}=txList();
@@ -2518,7 +2520,14 @@ function vCuenta(){
   const medios=[...new Set(R.all.map(m=>m.p.medio))];
   const contra=m=>{const o=m.p.origen===c.id?m.p.destino:m.p.origen;return o?cuenta(o).nombre:(tercero(m.t.terceroId)?.razon||'')};
   const tile=(k,v,col)=>`<div class="acc"><span class="k">${k}</span><span class="v" ${col?`style="color:${col}"`:''}>${v}</span></div>`;
-  const nCol=R.filtros?6:7;let mAnt='';const yms=[...new Set(R.rows.map(m=>m.f.slice(0,7)))].sort().reverse();const rows=R.rows.slice().reverse().map(m=>{let cab='';{const ym=m.f.slice(0,7),ab=mesAbierto(ym,yms);if(ym!==mAnt){mAnt=ym;const g=R.rows.filter(x=>x.f.slice(0,7)===ym);cab=mesCab(ym,ab,`<span class="sub">${g.length} movimiento${g.length===1?'':'s'} · Entra ${money(sum(g,x=>x.entra),mon)} · Sale ${money(sum(g,x=>x.sale),mon)}${ab?'':' · tocá para abrir'}</span>`,nCol)}if(!ab)return cab}const ch=m.p.chequeId&&cheque(m.p.chequeId);const det=[esc(contra(m)),medioLbl(m.t.tipo,m.p.medio),m.p.ref?esc(m.p.ref):'',ch?`${ch.tipo==='echeq'?'Echeq':'Cheque'} ${esc(ch.numero)} paga ${fd(ch.fechaPago)}`:''].filter(Boolean).join(' · ');return cab+`<tr><td class="mono">${fd(m.f)}<br><span class="sub">Nº ${m.t.numero}</span></td><td>${tipoPill(m.t.tipo)}${m.t.auto==='idc'?'<br><span class="pill p-warn" style="margin-top:4px">Imp. D/C</span>':''}</td><td style="min-width:190px">${esc(m.t.concepto)}<br><span class="sub">${det}</span></td><td><b>${esc(centro(m.t.ccId).codigo)}</b></td><td class="num in">${m.entra?money(m.entra,mon):''}</td><td class="num out">${m.sale?money(m.sale,mon):''}</td>${R.filtros?'':`<td class="num"><b>${money(m.saldo,mon)}</b></td>`}</tr>`}).join('');
+  const nCol=R.filtros?7:8;let mAnt='';const yms=[...new Set(R.rows.map(m=>m.f.slice(0,7)))].sort().reverse();const rows=R.rows.slice().reverse().map(m=>{let cab='';{const ym=m.f.slice(0,7),ab=mesAbierto(ym,yms);if(ym!==mAnt){mAnt=ym;const g=R.rows.filter(x=>x.f.slice(0,7)===ym);cab=mesCab(ym,ab,`<span class="sub">${g.length} movimiento${g.length===1?'':'s'} · Entra ${money(sum(g,x=>x.entra),mon)} · Sale ${money(sum(g,x=>x.sale),mon)}${ab?'':' · tocá para abrir'}</span>`,nCol)}if(!ab)return cab}const ch=m.p.chequeId&&cheque(m.p.chequeId);const det=[esc(contra(m)),medioLbl(m.t.tipo,m.p.medio),m.p.ref?esc(m.p.ref):'',ch?`${ch.tipo==='echeq'?'Echeq':'Cheque'} ${esc(ch.numero)} paga ${fd(ch.fechaPago)}`:''].filter(Boolean).join(' · ');return cab+`<tr><td class="mono">${fd(m.f)}<br><span class="sub">Nº ${m.t.numero}</span></td><td>${tipoPill(m.t.tipo)}${m.t.auto==='idc'?'<br><span class="pill p-warn" style="margin-top:4px">Imp. D/C</span>':''}</td><td style="min-width:190px">${esc(m.t.concepto)}<br><span class="sub">${det}</span></td>${refTd(m.t.id)}<td><b>${esc(centro(m.t.ccId).codigo)}</b></td><td class="num in">${m.entra?money(m.entra,mon):''}</td><td class="num out">${m.sale?money(m.sale,mon):''}</td>${R.filtros?'':`<td class="num"><b>${money(m.saldo,mon)}</b></td>`}</tr>`}).join('');
+  const refPanel=puedeCargar()&&R.all.length?(()=>{
+    const uniq=l=>[...new Set(l.map(m=>m.t.id))],vis=uniq(R.rows),todos=uniq(R.all),mk=l=>l.filter(esRef).length;
+    const bt=(modo,on,txt)=>`<button type="button" class="btn small ${on?'':'link'}" data-act="ref-bulk" data-modo="${modo}" data-on="${on?1:0}">${txt}</button>`;
+    const ccs=[...new Set(R.rows.map(m=>m.t.ccId))].sort((a,b)=>(centro(a)?.codigo||'').localeCompare(centro(b)?.codigo||''));
+    if(V.refCc&&!ccs.includes(V.refCc))V.refCc='';
+    const menu=V.refMenu?`<span class="refopc">${bt('vista',1,'Marcar lo que se ve ('+vis.length+')')}${bt('vista',0,'Quitar')}<i></i>${bt('todos',1,'Marcar todo ('+todos.length+')')}${bt('todos',0,'Quitar')}<i></i><select data-cv="refCc" aria-label="Centro de costo">${opt('','Un centro de costo…',V.refCc||'')}${ccs.map(id=>opt(id,centro(id).codigo+' · '+centro(id).nombre,V.refCc||'')).join('')}</select>${V.refCc?`<button type="button" class="btn small" data-act="ref-bulk" data-modo="cc" data-on="1" data-cc="${V.refCc}">Marcar</button><button type="button" class="btn small link" data-act="ref-bulk" data-modo="cc" data-on="0" data-cc="${V.refCc}">Quitar</button>`:''}</span>`:'';
+    return `<div class="refbar"><button type="button" class="btn small" data-act="ref-menu" aria-expanded="${!!V.refMenu}" title="Marcar Ref de a muchos">Ref ${V.refMenu?'▴':'▾'}</button><span class="sub">${mk(todos)} de ${todos.length} con Ref · tildá cada movimiento cuando coincida con ${c.tipo==='caja'?'la caja':'el banco'}</span>${menu}</div>`})():'';
   const cartera=c.tipo==='cartera_cheques'?(()=>{const l=S.cheques.filter(x=>x.estado==='en_cartera').sort((a,b)=>a.fechaPago.localeCompare(b.fechaPago));return `<section class="panel"><h2>Cheques en cartera hoy <small>${l.length} · ${money(sum(l,x=>x.importe))}</small></h2><div class="tw"><table><thead><tr><th>Tipo</th><th>Número</th><th>Banco</th><th>Librador</th><th>Fecha de pago</th><th class="num">Importe</th></tr></thead><tbody>${l.map(x=>`<tr><td>${x.tipo==='echeq'?'Echeq':'Cheque'}</td><td class="mono">${esc(x.numero)}</td><td>${esc(x.banco)}</td><td>${esc(x.librador)}</td><td class="mono">${fd(x.fechaPago)}</td><td class="num">${money(x.importe)}</td></tr>`).join('')||'<tr><td colspan="6" class="sub">No hay cheques en cartera.</td></tr>'}</tbody></table></div></section>`})():'';
   const lPend=chqADebitar(c.id),adC=sum(lPend,x=>x.p.importe),sAct=saldo(c.id);
   const sinDeb=lPend.length?`<section class="panel"><h2>${lPend.length} ${chqPalabra(lPend)} sin debitar <small>${money(adC,mon)}</small></h2>`+
@@ -2537,7 +2546,7 @@ function vCuenta(){
   </div></section>
   <div class="accounts">${tile('Saldo inicial'+(V.desde?' al '+fd(V.desde):''),money(R.ini,mon))}${tile('Entradas',money(R.E,mon),'var(--ok)')}${tile('Salidas',money(R.Sa,mon),'var(--bad)')}${tile('Saldo final'+(V.hasta?' al '+fd(V.hasta):''),money(R.fin,mon))}${tile('Movimientos',R.rows.length)}${c.gravaIdc?tile('Impuesto D/C pagado',money(R.idc,mon),'var(--warn)'):''}</div>
   ${sinDeb}
-  <section class="panel"><h2>Movimientos <small>${R.filtros?'Con filtros activos no se muestra el saldo acumulado':'Con saldo acumulado'} · de más nuevo a más viejo</small></h2>${R.rows.length?`<div class="tw"><table class="tight"><thead><tr><th>Fecha</th><th>Tipo</th><th>Concepto · contraparte · forma de pago</th><th>Centro</th><th class="num">Entra</th><th class="num">Sale</th>${R.filtros?'':'<th class="num">Saldo</th>'}</tr></thead><tbody>${rows}${R.filtros?'':`<tr><td colspan="6" class="sub">Saldo inicial</td><td class="num"><b>${money(R.ini,mon)}</b></td></tr>`}</tbody><tfoot><tr><td colspan="4">Totales</td><td class="num">${money(R.E,mon)}</td><td class="num">${money(R.Sa,mon)}</td>${R.filtros?'':`<td class="num">${money(R.ini+R.E-R.Sa,mon)}</td>`}</tr></tfoot></table></div>`:'<div class="empty">No hay movimientos con esos filtros.</div>'}</section>${cartera}`;
+  <section class="panel"><h2>Movimientos <small>${R.filtros?'Con filtros activos no se muestra el saldo acumulado':'Con saldo acumulado'} · de más nuevo a más viejo</small></h2>${refPanel}${R.rows.length?`<div class="tw"><table class="tight"><thead><tr><th>Fecha</th><th>Tipo</th><th>Concepto · contraparte · forma de pago</th>${refTh()}<th>Centro</th><th class="num">Entra</th><th class="num">Sale</th>${R.filtros?'':'<th class="num">Saldo</th>'}</tr></thead><tbody>${rows}${R.filtros?'':`<tr><td colspan="7" class="sub">Saldo inicial</td><td class="num"><b>${money(R.ini,mon)}</b></td></tr>`}</tbody><tfoot><tr><td colspan="5">Totales</td><td class="num">${money(R.E,mon)}</td><td class="num">${money(R.Sa,mon)}</td>${R.filtros?'':`<td class="num">${money(R.ini+R.E-R.Sa,mon)}</td>`}</tr></tfoot></table></div>`:'<div class="empty">No hay movimientos con esos filtros.</div>'}</section>${cartera}`;
 }
 
 /* ---------- Autenticación real (Supabase) ----------
@@ -2702,7 +2711,9 @@ async function correrSync(){
   if(SY.again||hayCambios()){SY.again=false;return correrSync()}
   if(hubo){try{await cargarDatos()}catch(e){}render()}else pintaChip();
 }
-async function traer(tabla,sel,ord){let out=[],desde=0;for(;;){let q=sb.from(tabla).select(sel);(ord||[]).forEach(([c,a])=>q=q.order(c,{ascending:a}));const {data,error}=await q.range(desde,desde+999);if(error)throw error;out=out.concat(data);if(data.length<1000)return out;desde+=1000}}
+/* Si la base corta un pedido por tiempo o hay un corte de red, se reintenta hasta 3 veces antes de rendirse */
+const errTransit=e=>!!e&&(e.code==='57014'||e.status>=500||/timeout|statement|fetch|network|Load failed/i.test(String(e.message||'')));
+async function traer(tabla,sel,ord){let out=[],desde=0;for(;;){let data,error;for(let k=0;k<3;k++){let q=sb.from(tabla).select(sel);(ord||[]).forEach(([c,a])=>q=q.order(c,{ascending:a}));({data,error}=await q.range(desde,desde+999));if(!error||!errTransit(error))break;await new Promise(r=>setTimeout(r,800*(k+1)+Math.random()*400))}if(error)throw error;out=out.concat(data);if(data.length<1000)return out;desde+=1000}}
 const TL={calendario_eventos:'Evento',sueldos_norem_fijos:'No remunerativo de la quincena',calendario_tareas:'Tarea del día',transacciones:'Transacción',cheques:'Cheque',facturas:'Factura',centros_costo:'Centro de costo',terceros:'Tercero',cuentas:'Cuenta',perfiles:'Usuario',tipos_centro:'Tipo de centro',contratistas:'Contratista',certificaciones:'Certificación',obra_items:'Ítem de obra',sueldos_convenios:'Convenio',sueldos_escalas:'Escala de convenio',centros_archivados:'Obra eliminada de centros de costo',combustible_cargas:'Combustible',maquinaria_arreglos:'Arreglo de máquina',anticipos_obra:'Anticipo de obra',precios_combustible:'Precio de combustible',rn_recibos:'Recibo',rn_pagos:'Recibo de pago',rn_notas:'Nota',rn_config:'Numeración',rn_adjuntos:'Firmado'};
 function audDe(a){const d=a.datos_despues||a.datos_antes||{},ant=a.datos_antes||{};
   let acc={INSERT:'Alta',UPDATE:'Modificación',DELETE:'Eliminación'}[a.accion]||a.accion,det='';
@@ -2759,7 +2770,7 @@ async function cargarDatos(){
       pItems=tb('obra_items',[['orden',true],['created_at',true],['id',true]]),
       pSue=Promise.all([tb('sueldos_empresa',[['id',true]]),tb('sueldos_convenios',[['cct',true],['id',true]]),tb('sueldos_escalas',[['vigencia',false],['id',true]]),tb('sueldos_empleados',[['legajo',true],['id',true]]),tb('sueldos_recibos',[['periodo',false],['created_at',false],['id',true]]),tb('sueldos_norem_fijos',[['periodo',false],['id',true]])]),
       pPap=(async()=>{try{await sb.rpc('purgar_papelera')}catch(e){}return sb.from('papelera').select('*').order('borrado_at',{ascending:false})})(),
-      pAud=cargarAudit(),pBk=cargarBackups(),pImpu=cargarImpuestos(),pRn=cargarRn();
+      pAud=cargarAudit(),pBk=cargarBackups(),pImpu=cargarImpuestos(),pRn=cargarRn(),pRef=traer('transaccion_ref','*',[['transaccion_id',true]]).catch(()=>null);
     [pPerf,pEst,pArch,pImp,pItems,pSue,pPap,pAud,pBk,pImpu,pRn].forEach(x=>x&&x.catch&&x.catch(()=>{}));
     const [cu,ti,te,ce,ch,fa,tx,pa,cn,cr,cb,ar,an,pr,pg,rcp,rmp,evs,czr]=await Promise.all([
       traer('cuentas','*',[['created_at',true],['id',true]]),traer('tipos_centro','*',[['created_at',true],['id',true]]),
@@ -2789,7 +2800,7 @@ async function cargarDatos(){
     S.arcaId=(S.terceros.find(t=>t.sistema)||{}).id;
     if(pa&&pa[0]&&!isNaN(+pa[0].valor))S.idcRate=+pa[0].valor;
     {const r=await pPap;S.papelera=r.error?[]:(r.data||[])}
-    await pAud;await pBk;await pImpu;await pRn;
+    await pAud;await pBk;await pImpu;await pRn;{const rr=await pRef;if(rr)S.refs=mapRefs(rr)}
     nextNum=S.trans.reduce((m,t)=>Math.max(m,t.numero),0)+1;
     SY.sh=snap();SY.estado='ok';SY.err='';SY.ultimo=new Date();
   }finally{SY.cargando=false}
@@ -2799,16 +2810,25 @@ function syncChip(){
   return `<button class="sync s-${e}" data-act="sync-refresh" title="${SY.rt?'Conectado: los cambios de otros usuarios aparecen solos':'Tocá para actualizar los datos'}"><i class="${SY.rt?'live':''}"></i>${esc(txt)}</button>`}
 function pintaChip(){document.querySelectorAll('.sync').forEach(el=>{el.outerHTML=syncChip()})}
 async function refrescar(){if(SY.corriendo)return;try{await cargarDatos();render();toast('Datos actualizados')}catch(e){toast('No se pudo actualizar: '+msgErr(e))}}
-function recargaRemota(){clearTimeout(SY.tRe);SY.tRe=setTimeout(async function intento(){
+/* Recarga solo sueldos (convenios, escalas, empleados, recibos): cuando cambia un recibo no hace falta volver a bajar las miles de transacciones */
+async function cargarSueldos(){
+  const tb=(t,o)=>traer(t,'*',o);
+  const [em,cv,es,ep,rc,nf]=await Promise.all([tb('sueldos_empresa',[['id',true]]),tb('sueldos_convenios',[['cct',true],['id',true]]),tb('sueldos_escalas',[['vigencia',false],['id',true]]),tb('sueldos_empleados',[['legajo',true],['id',true]]),tb('sueldos_recibos',[['periodo',false],['created_at',false],['id',true]]),tb('sueldos_norem_fijos',[['periodo',false],['id',true]])]);
+  S.empresa=em[0]?fromEmpresa(em[0]):null;S.convenios=cv.map(fromConv);S.escalas=es.map(fromEsc);S.empleados=ep.map(fromEmp);S.recibos=rc.map(fromRec);S.nrFijos=(nf||[]).map(fromNf);
+  SY.sh=snap();SY.ultimo=new Date()}
+function recargaRemota(tabla){clearTimeout(SY.tRe);(SY.tabs=SY.tabs||new Set()).add(typeof tabla==='string'?tabla:'*');
+  /* un poco de espera al azar para que las pantallas abiertas no pidan todas juntas en el mismo instante */
+  SY.tRe=setTimeout(async function intento(){
   if(!S.sesion||!SY.sh)return;
   const ae=document.activeElement,escribiendo=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&!!ae.closest('#main');
   if(SY.corriendo||SY.cargando||hayCambios()||escribiendo){SY.tRe=setTimeout(intento,1500);return}
-  try{await cargarDatos();render()}catch(e){console.error(e)}},700)}
+  const tabs=[...SY.tabs];SY.tabs=new Set();const liviano=tabs.length>0&&tabs.every(x=>/^sueldos_/.test(x)||x==='transaccion_ref');
+  try{if(liviano){if(tabs.some(x=>/^sueldos_/.test(x)))await cargarSueldos();if(tabs.includes('transaccion_ref'))await cargarRefs()}else await cargarDatos();render()}catch(e){console.error(e);SY.tabs=new Set(tabs)}},700+Math.round(Math.random()*1500))}
 function iniciarRealtime(){if(SY.ch||!AUTH)return;SY.ch=sb.channel('cambios');
-  ['transacciones','cheques','facturas','centros_costo','terceros','cuentas','tipos_centro','contratistas','certificaciones','combustible_cargas','maquinaria_arreglos','anticipos_obra','precios_combustible','cotizador_config','calendario_eventos','calendario_tareas','obra_items','centros_archivados','sueldos_empresa','sueldos_convenios','sueldos_escalas','sueldos_empleados','sueldos_recibos','sueldos_norem_fijos','anuncios','informes_impuestos','transaccion_facturas','facturas_recopiladas'].forEach(t=>SY.ch.on('postgres_changes',{event:'*',schema:'public',table:t},recargaRemota));
+  ['transacciones','cheques','facturas','centros_costo','terceros','cuentas','tipos_centro','contratistas','certificaciones','combustible_cargas','maquinaria_arreglos','anticipos_obra','precios_combustible','cotizador_config','calendario_eventos','calendario_tareas','obra_items','centros_archivados','sueldos_empresa','sueldos_convenios','sueldos_escalas','sueldos_empleados','sueldos_recibos','sueldos_norem_fijos','anuncios','informes_impuestos','transaccion_facturas','transaccion_ref','facturas_recopiladas'].forEach(t=>SY.ch.on('postgres_changes',{event:'*',schema:'public',table:t},()=>recargaRemota(t)));
   SY.ch.subscribe(st=>{SY.rt=st==='SUBSCRIBED';pintaChip()})}
 function limpiarDatos(){if(SY.ch){sb.removeChannel(SY.ch);SY.ch=null}SY.rt=false;S.pzEm=undefined;S.pzAn=null;S.pzEl=null;SY.sh=null;clearTimeout(SY.t);clearTimeout(SY.tRe);
-  if(AUTH){S.cuentas=[];S.centros=[];S.terceros=[];S.facturas=[];S.cheques=[];S.trans=[];S.audit=[];S.recop=[];S.eventos=[];S.tareas=[];S.contratistas=[];S.certifs=[];S.items=[];S.arch=[];S.empresa=null;S.convenios=[];S.escalas=[];S.empleados=[];S.recibos=[];S.nrFijos=[];S.rnRec=[];S.rnNot=[];S.rnPag=[];S.rnAdj=[];S.comb=[];S.ace=[];S.arreglos=[];S.anticipos=[];S.czCfg=null;S.pagosCt={};S.imput={};S.precios=Object.fromEntries(Object.keys(ALL_T).map(k=>[k,0]))}}
+  if(AUTH){S.cuentas=[];S.centros=[];S.terceros=[];S.facturas=[];S.cheques=[];S.trans=[];S.audit=[];S.recop=[];S.eventos=[];S.tareas=[];S.contratistas=[];S.certifs=[];S.items=[];S.arch=[];S.refs={};S.empresa=null;S.convenios=[];S.escalas=[];S.empleados=[];S.recibos=[];S.nrFijos=[];S.rnRec=[];S.rnNot=[];S.rnPag=[];S.rnAdj=[];S.comb=[];S.ace=[];S.arreglos=[];S.anticipos=[];S.czCfg=null;S.pagosCt={};S.imput={};S.precios=Object.fromEntries(Object.keys(ALL_T).map(k=>[k,0]))}}
 const perfilAUsuario=r=>({id:r.id,nombre:r.nombre,apellido:r.apellido||'',iniciales:r.iniciales,email:r.email||'',rol:r.rol,activo:r.activo,alta:(r.created_at||'').slice(0,10)});
 async function cargarPerfiles(){const {data,error}=await sb.from('perfiles').select('*').order('created_at');if(!error&&data)S.usuarios=data.map(perfilAUsuario);return !error}
 /* ---------- Verificación en dos pasos (app autenticadora). Obligatoria para dueño y contadores; el resto la usa solo si la activó ---------- */
@@ -3071,6 +3091,25 @@ const puedeK=k=>k==='facturas'?puedeCargar():esDueno(); /* facturas: dueño y co
 const pkCell=(k,id)=>puedeK(k)?`<td class="pk"><input type="checkbox" data-pick="${k}" data-id="${esc(id)}" ${isPicked(k,id)?'checked':''} aria-label="Seleccionar"></td>`:'';
 const pkHead=(k,ids)=>puedeK(k)?`<th class="pk"><input type="checkbox" data-pickall="${k}" ${ids.length&&ids.every(i=>isPicked(k,i))?'checked':''} aria-label="Seleccionar todos"></th>`:'';
 const pkCols=(n,k)=>puedeK(k)?n+1:n;
+/* Ref: los contadores marcan las transacciones que ya coinciden con la realidad (banco o caja), para saber hasta dónde está conciliado */
+const esRef=id=>!!S.refs[id];
+const refFecha=at=>{const d=new Date(at);if(isNaN(d))return '';const p=n=>String(n).padStart(2,'0');return fd(d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()))+' '+hhmm(d)};
+const refTip=id=>{const r=S.refs[id];return r?'Con Ref · marcada por '+(r.por||'—')+(r.at?' el '+refFecha(r.at):''):'Sin Ref'};
+const refTh=()=>'<th class="refc" title="Ref: ya coincide con la realidad (banco o caja)">Ref</th>';
+const refTd=id=>`<td class="refc"><input type="checkbox" data-ref="${esc(id)}" ${esRef(id)?'checked':''} ${puedeCargar()?'':'disabled'} title="${esc(refTip(id))}" aria-label="Ref"></td>`;
+const mapRefs=rows=>Object.fromEntries((rows||[]).map(r=>[r.transaccion_id,{por:iniDe(r.por),at:r.at}]));
+async function cargarRefs(){const rows=await traer('transaccion_ref','*',[['transaccion_id',true]]).catch(()=>null);if(rows)S.refs=mapRefs(rows)}
+async function refSet(ids,on){
+  if(!puedeCargar()){toast('Solo los contadores y el dueño pueden marcar Ref.');return 0}
+  ids=[...new Set(ids)].filter(id=>esRef(id)!==on&&by(S.trans,id));
+  if(!ids.length){toast(on?'Ya tenían Ref':'No había nada con Ref');return 0}
+  const antes={};ids.forEach(id=>{antes[id]=S.refs[id]});const ahora=new Date().toISOString();
+  ids.forEach(id=>{if(on)S.refs[id]={por:S.user,at:ahora};else delete S.refs[id]});render();
+  if(REAL){try{for(let i=0;i<ids.length;i+=150){const ch=ids.slice(i,i+150);
+      const r=on?await sb.from('transaccion_ref').upsert(ch.map(id=>({transaccion_id:id})),{onConflict:'transaccion_id',ignoreDuplicates:true}):await sb.from('transaccion_ref').delete().in('transaccion_id',ch);
+      if(r.error)throw r.error}}
+    catch(e){ids.forEach(id=>{if(antes[id])S.refs[id]=antes[id];else delete S.refs[id]});render();toast('No se pudo guardar el Ref: '+msgErr(e));return 0}}
+  toast((on?'Ref marcado en ':'Ref quitado de ')+ids.length+' transacci'+(ids.length===1?'ón':'ones'));return ids.length}
 function chqList(){const f=S.chqFiltro;let list=[...S.cheques].sort((a,b)=>a.fechaPago.localeCompare(b.fechaPago));if(f==='vigentes')list=list.filter(c=>['en_cartera','emitido'].includes(c.estado));else if(f==='pagados')list=list.filter(c=>['cobrado','debitado'].includes(c.estado)).reverse();else if(f==='tercero'||f==='propio')list=list.filter(c=>c.origen===f);return list}
 function visibles(k){return ({trans:()=>txList().list,cheques:chqList,facturas:factList,centros:()=>S.centros.filter(c=>!archivada(c.id)),terceros:terList,comb:()=>cbFiltradas('comb'),ace:()=>cbFiltradas('ace')})[k]().map(x=>x.id)}
 const cbFiltradas=fam=>S[FAM[fam].arr].filter(x=>(!S.maqF||x.maqId===S.maqF)&&(!S.cbD0||fhDia(x.fh)>=S.cbD0)&&(!S.cbD1||fhDia(x.fh)<=S.cbD1)&&(!S.cbM||fhDia(x.fh).slice(0,7)===S.cbM)&&(!S.cbO||(x.obraId||'__')===S.cbO));
@@ -3379,6 +3418,8 @@ function accionPk(act,a,e){
    case 'ret-ok':case 'ret-no':{if(!puedeCargar())return true;const t=by(S.trans,a.dataset.id);if(!t||t.tipo!=='entrada'||t.estado!=='activa'||!t.rets.length)return true;const ok=act==='ret-ok';if(!!t.retOk===ok)return true;t.retOk=ok;
      S.audit.push({fecha:nowStamp(),ini:S.user,accion:'Modificación',detalle:'Transacción Nº '+t.numero+': retenciones '+(ok?'aprobadas · el ingreso pasa a contar '+money(montoT(t),t.moneda)+' (neto)':'sin aprobar · el ingreso vuelve a contar '+money(t.total,t.moneda)+' (total)'),txId:t.id});
      toast(ok?'Retenciones aprobadas':'Aprobación quitada');render();return true}
+   case 'ref-bulk':{const R=cuentaData(),on=a.dataset.on==='1',m=a.dataset.modo;refSet((m==='vista'?R.rows:m==='todos'?R.all:R.rows.filter(x=>x.t.ccId===a.dataset.cc)).map(x=>x.t.id),on);return true}
+   case 'ref-menu':S.cv.refMenu=!S.cv.refMenu;render();return true
    case 'tx-modificar':abrirEditar('trans',[S.sel]);return true;
    case 'vinc-open':{if(!puedeCargar())return true;const t=by(S.trans,a.dataset.id);if(!t)return true;S.vinc={id:t.id,facts:Object.fromEntries(t.facts.map(f=>[f.facturaId,toIn(f.importe)])),nf:null,err:''};render();return true}
    case 'notas-auto':{if(!puedeCargar())return true;let n=0,q=0;S.facturas.filter(f=>isNC(f)&&!tieneAsoc(f)).forEach(f=>{const id=notaAuto(f);if(id){f.afecta=[id];n++;aud('Modificación','Nota '+nroFact(f)+' vinculada a '+nroFact(factura(id)))}else q++});toast(n?n+' nota'+(n===1?'':'s')+' de crédito vinculada'+(n===1?'':'s')+(q?'. '+q+' sin factura clara: elegila con Modificar.':''):'No hubo coincidencias exactas ('+q+' sin vincular): elegí la factura con Modificar.');render();return true}
@@ -3791,8 +3832,8 @@ function econSheets(oid){
 }
 
 const EXPORTS={
-  trans(){const {list,ids}=txList();const cols=['Nº','Fecha','Tipo','Estado','Concepto','Cliente / Proveedor','CUIT','Centro de costo','Moneda','Tipo de cambio','Total','Formas de pago','Sale de','Entra a','Ret./perc.','Facturas','Usuario','Tipo de centro','Cliente de la obra'];if(ids)cols.push('Movimiento en cuenta','Saldo');
-    const rows=[cols].concat(list.map(t=>{const tr=tercero(t.terceroId);const r=[t.numero,fd(t.fecha),TIPO_LBL[t.tipo],t.estado==='activa'?'Activa':'Anulada',t.concepto,tr?tr.razon:'Movimiento interno',tr?tr.cuit:'',centro(t.ccId).codigo+' · '+centro(t.ccId).nombre,t.moneda,t.tc,t.total,t.pagos.map(p=>medioLbl(t.tipo,p.medio)+' '+p.importe).join(' | '),t.pagos.map(p=>p.origen?cuenta(p.origen).nombre:'').filter(Boolean).join(' | '),t.pagos.map(p=>p.destino?cuenta(p.destino).nombre:'').filter(Boolean).join(' | '),sum(t.rets,x=>x.importe),t.facts.map(f=>nroFact(factura(f.facturaId))).join(' | '),t.user,CC_TIPOS[centro(t.ccId).tipo]||'',centro(t.ccId).clienteId?(tercero(centro(t.ccId).clienteId)?.razon||''):''];if(ids)r.push(t._mov,t._run);return r}));
+  trans(){const {list,ids}=txList();const cols=['Nº','Fecha','Tipo','Estado','Concepto','Cliente / Proveedor','CUIT','Centro de costo','Moneda','Tipo de cambio','Total','Formas de pago','Sale de','Entra a','Ret./perc.','Facturas','Usuario','Tipo de centro','Cliente de la obra'];if(ids)cols.push('Movimiento en cuenta','Saldo');cols.push('Ref');
+    const rows=[cols].concat(list.map(t=>{const tr=tercero(t.terceroId);const r=[t.numero,fd(t.fecha),TIPO_LBL[t.tipo],t.estado==='activa'?'Activa':'Anulada',t.concepto,tr?tr.razon:'Movimiento interno',tr?tr.cuit:'',centro(t.ccId).codigo+' · '+centro(t.ccId).nombre,t.moneda,t.tc,t.total,t.pagos.map(p=>medioLbl(t.tipo,p.medio)+' '+p.importe).join(' | '),t.pagos.map(p=>p.origen?cuenta(p.origen).nombre:'').filter(Boolean).join(' | '),t.pagos.map(p=>p.destino?cuenta(p.destino).nombre:'').filter(Boolean).join(' | '),sum(t.rets,x=>x.importe),t.facts.map(f=>nroFact(factura(f.facturaId))).join(' | '),t.user,CC_TIPOS[centro(t.ccId).tipo]||'',centro(t.ccId).clienteId?(tercero(centro(t.ccId).clienteId)?.razon||''):''];if(ids)r.push(t._mov,t._run);r.push(esRef(t.id)?'Sí':'');return r}));
     const T=txTotales(list),flt=txFiltroTxt(),fila=(l,v)=>{const r=new Array(11).fill('');r[4]=l;r[10]=v;return r};
     rows.push([],fila('TOTALES · '+T.cant+' transacciones'+(flt?' · '+flt:''),''),fila('Total ingresos'+(T.hayUsd?' en pesos':''),T.ing),fila('Total egresos'+(T.hayUsd?' en pesos':''),T.egr),fila('Resultado (ingresos − egresos)'+(T.hayUsd?' en pesos':''),T.res),fila('Movimientos internos'+(T.hayUsd?' en pesos':''),T.int));
     if(T.hayUsd)rows.push(fila('Total ingresos en dólares (USD)',T.usd.ing),fila('Total egresos en dólares (USD)',T.usd.egr),fila('Resultado en dólares (USD)',T.usd.res),fila('Movimientos internos en dólares (USD)',T.usd.int));
@@ -3816,9 +3857,9 @@ const EXPORTS={
       {name:'Cuentas',rows:[['Cuenta','Moneda','Saldo inicial','Ingresos','Egresos','Saldo final']].concat(R.ctas.map(x=>[x.c.nombre,x.c.moneda,x.ini,x.ing,x.egr,x.fin]))},
       {name:'Retenciones',rows:[['Concepto','Importe']].concat(Object.entries(R.rets))}]}},
   cuenta(){const V=S.cv,R=cuentaData(),c=R.c;const per=(V.desde?fd(V.desde):'inicio')+' al '+(V.hasta?fd(V.hasta):'hoy');
-    const mov=[['Fecha','Nº','Tipo','Concepto','Contraparte','Centro de costo','Forma de pago','Referencia','Entra','Sale'].concat(R.filtros?[]:['Saldo'])];
+    const mov=[['Fecha','Nº','Tipo','Concepto','Contraparte','Centro de costo','Forma de pago','Referencia','Entra','Sale'].concat(R.filtros?[]:['Saldo']).concat(['Ref'])];
     if(!R.filtros)mov.push(['','','','Saldo inicial','','','','','','',R.ini]);
-    R.rows.forEach(m=>{const o=m.p.origen===c.id?m.p.destino:m.p.origen;const r=[fd(m.f),m.t.numero,TIPO_LBL[m.t.tipo]+(m.t.auto==='idc'?' (Imp. D/C)':''),m.t.concepto,o?cuenta(o).nombre:(tercero(m.t.terceroId)?.razon||''),centro(m.t.ccId).codigo+' · '+centro(m.t.ccId).nombre,medioLbl(m.t.tipo,m.p.medio),m.p.ref||'',m.entra||'',m.sale||''];if(!R.filtros)r.push(m.saldo);mov.push(r)});
+    R.rows.forEach(m=>{const o=m.p.origen===c.id?m.p.destino:m.p.origen;const r=[fd(m.f),m.t.numero,TIPO_LBL[m.t.tipo]+(m.t.auto==='idc'?' (Imp. D/C)':''),m.t.concepto,o?cuenta(o).nombre:(tercero(m.t.terceroId)?.razon||''),centro(m.t.ccId).codigo+' · '+centro(m.t.ccId).nombre,medioLbl(m.t.tipo,m.p.medio),m.p.ref||'',m.entra||'',m.sale||''];if(!R.filtros)r.push(m.saldo);r.push(esRef(m.t.id)?'Sí':'');mov.push(r)});
     return {name:c.nombre,sheets:[{name:'Resumen',rows:[['Cuenta',c.nombre],['Moneda',c.moneda],['Período',per],['Saldo inicial',R.ini],['Entradas',R.E],['Salidas',R.Sa],['Saldo final',R.fin],['Movimientos',R.rows.length]].concat(c.gravaIdc?[['Impuesto D/C pagado',R.idc]]:[])},{name:'Movimientos',rows:mov}]}},
   terceros(){return {name:'Clientes y proveedores',sheets:[{name:'Clientes y proveedores',rows:[['Nombre','CUIT','Es','Transacciones','Facturas','Obras']].concat(terList().map(t=>{const u=terceroUso(t.id);return [t.razon,t.cuit||'',TERC_TIPOS[t.tipo],u.tx.length,u.fa.length,u.ce.length]}))}]}},
   audit(){return {name:'Auditoría '+audPref(),sheets:[{name:'Auditoría',rows:[['Fecha','Hora','Usuario','Acción','Detalle']].concat(audList().map(a=>[fd(a.fecha.slice(0,10)),a.fecha.slice(11),a.ini,a.accion,a.detalle]))}]}}
@@ -5435,6 +5476,7 @@ function tarjetas(){
 if(MQ.addEventListener)MQ.addEventListener('change',()=>{if(S.sesion)render()});
 const main=document.getElementById('main');
 document.addEventListener('click',e=>{
+  const rfc=e.target.closest('td.refc');if(rfc){const inp=rfc.querySelector('input[data-ref]');if(inp){if(inp.disabled)toast('Solo los contadores y el dueño pueden marcar Ref.');else{const id=inp.dataset.ref;refSet([id],e.target===inp?inp.checked:!esRef(id))}}return}
   if(pkClick(e))return;
   const lgn=e.target.closest('[data-login]');if(lgn){entrar(S.usuarios.find(u=>u.id===lgn.dataset.login));return}
   const cu=e.target.closest('[data-cuenta]');if(cu){S.cv={cid:cu.dataset.cuenta,desde:'',hasta:TODAY,tipo:'',cc:'',medio:'',q:''};go('cuenta');return}
@@ -5632,8 +5674,8 @@ document.addEventListener('change',e=>{const el=e.target;if(el&&el.id==='rn-file
 document.addEventListener('input',e=>{const el=e.target;if(el.dataset&&'pzq' in el.dataset){(S.pzF||(S.pzF={g:'fecha',q:''})).q=el.value;const d=document.getElementById('pz-lista');if(d)d.innerHTML=pzLista();return}if(el.dataset&&el.dataset.ra){const F=S.auth.f=S.auth.f||{};F[el.dataset.ra]=el.value;if(S.auth.modo==='registro'&&(el.dataset.ra==='nombre'||el.dataset.ra==='apellido')&&!F._iniManual){F.iniciales=sugerirIniciales(F.nombre||'',F.apellido||'');const i=document.getElementById('ra-iniciales');if(i)i.value=F.iniciales}if(el.dataset.ra==='iniciales')F._iniManual=true;return}});
 /* Aviso de versión nueva: compara contra la página publicada y ofrece actualizar (evita quedar con una versión vieja en el navegador) */
 /* Versión visible del programa: subir en cada entrega (Codes 0.1 → 0.2 … 0.9 → 1.0 → 1.1 … hasta 100). BUILD fuerza el aviso de "versión nueva". */
-const VERSION='Codes 2.50';
-const BUILD='18-dic 11:20';
+const VERSION='Codes 2.52';
+const BUILD='21-dic 11:10';
 async function buscarVersion(){
   if(!REAL||document.getElementById('nuevaver'))return;
   try{const r=await fetch(location.pathname+'?act='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/const BUILD='([^']+)'/);
