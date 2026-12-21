@@ -784,3 +784,8 @@ Versión celular (pantallas de hasta 860 px); en la compu no cambia nada.
 - Es una marca por transacción: un movimiento interno entre dos cuentas aparece con Ref en las dos.
 - El Excel de Transacciones y el de cada cuenta suman la columna «Ref».
 - Base de datos: tabla nueva `transaccion_ref` (quién y cuándo marcó), solo contadores y dueño pueden marcar y quitar. Los cambios de Ref se actualizan en las otras pantallas sin recargar todas las transacciones.
+
+## Codes 2.53 — Beneficiario y Concepto en Cheques
+- En Cheques y Echeqs (Listado) hay dos columnas nuevas entre Librador y Fecha pago: «Beneficiario» (el proveedor de la transacción a la que está asociado el cheque; CODES SRL si es un cheque que recibimos) y «Concepto» (lo que anotaron los contadores en esa transacción).
+- El Excel de Cheques suma las mismas dos columnas.
+- No cambia la base de datos.
