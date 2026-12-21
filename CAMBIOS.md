@@ -793,3 +793,6 @@ Versión celular (pantallas de hasta 860 px); en la compu no cambia nada.
 ## Codes 2.54 — Facturas: filas recibidas bien alineadas
 - Se arregló el aspecto de las filas «Recibida» en Facturas: una regla de estilo del login (casilla «Recordarme») las rompía y cada celda quedaba como una caja suelta con anchos distintos. Ahora la tabla se ve ordenada, con columnas alineadas, en modo claro y oscuro.
 - Solo visual. No cambia la base de datos.
+
+## Codes 2.55 — Facturas: aviso visible al guardar
+Si falla el guardado de una factura (falta elegir el mes de imputación, dato vacío, factura repetida), la pantalla sube sola al aviso rojo y sale un cartel. Antes el aviso quedaba arriba y parecía que el botón no hacía nada.
