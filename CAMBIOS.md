@@ -789,3 +789,7 @@ Versión celular (pantallas de hasta 860 px); en la compu no cambia nada.
 - En Cheques y Echeqs (Listado) hay dos columnas nuevas entre Librador y Fecha pago: «Beneficiario» (el proveedor de la transacción a la que está asociado el cheque; CODES SRL si es un cheque que recibimos) y «Concepto» (lo que anotaron los contadores en esa transacción).
 - El Excel de Cheques suma las mismas dos columnas.
 - No cambia la base de datos.
+
+## Codes 2.54 — Facturas: filas recibidas bien alineadas
+- Se arregló el aspecto de las filas «Recibida» en Facturas: una regla de estilo del login (casilla «Recordarme») las rompía y cada celda quedaba como una caja suelta con anchos distintos. Ahora la tabla se ve ordenada, con columnas alineadas, en modo claro y oscuro.
+- Solo visual. No cambia la base de datos.
