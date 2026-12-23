@@ -810,3 +810,9 @@ Si falla el guardado de una factura (falta elegir el mes de imputación, dato va
 
 ## Codes 2.58 — Subir archivo más discreto
 - En Nueva transacción se sacó el recuadro grande de «Subir comprobante». Ahora hay solo un botón chico «Subir archivo» arriba a la derecha. Arrastrar el comprobante a la pantalla y pegarlo con Ctrl/Cmd+V siguen funcionando igual.
+
+## Codes 2.59 — Los comprobantes toman el concepto y la obra del texto
+- Al subir o arrastrar un comprobante, el concepto y la obra se toman del nombre del archivo (por ejemplo «Insentivo asado upcn.png» o «Alambre de atar - Loreto.pdf») y, si no hay, de lo que dice el comprobante (motivo de pago, referencia). Los nombres genéricos («WhatsApp Image…», «echeq», «report_95») no cuentan.
+- En el aviso del comprobante hay una línea «Texto del mensaje (opcional)»: se pega lo que decía el mensaje de WhatsApp y se completan el concepto y la obra.
+- La obra se reconoce por el código (OB04), por una palabra que solo tiene esa obra, o por los apodos (Candelaria → Santo Domingo - Defensas Rio). Si el texto nombra más de una obra no elige ninguna y lo avisa. Siempre pide confirmar el centro de costo.
+- No cambia la base de datos.
