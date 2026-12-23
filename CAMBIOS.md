@@ -796,3 +796,7 @@ Versión celular (pantallas de hasta 860 px); en la compu no cambia nada.
 
 ## Codes 2.55 — Facturas: aviso visible al guardar
 Si falla el guardado de una factura (falta elegir el mes de imputación, dato vacío, factura repetida), la pantalla sube sola al aviso rojo y sale un cartel. Antes el aviso quedaba arriba y parecía que el botón no hacía nada.
+
+## Codes 2.56 — Fecha de hoy en Nueva transacción y calendario de Cheques
+- Nueva transacción siempre arranca con la fecha de hoy (antes quedaba con el día en que se abrió la página).
+- Cheques y Echeqs: la flecha de mes siguiente no avanzaba (chocaba con el botón de meses de IVA); ahora navega a 2027 y siguientes.
