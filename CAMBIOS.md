@@ -800,3 +800,10 @@ Si falla el guardado de una factura (falta elegir el mes de imputación, dato va
 ## Codes 2.56 — Fecha de hoy en Nueva transacción y calendario de Cheques
 - Nueva transacción siempre arranca con la fecha de hoy (antes quedaba con el día en que se abrió la página).
 - Cheques y Echeqs: la flecha de mes siguiente no avanzaba (chocaba con el botón de meses de IVA); ahora navega a 2027 y siguientes.
+
+## Codes 2.57 — Subir comprobantes (transferencias y echeqs)
+- En Nueva transacción hay un botón «Subir comprobantes». Se puede elegir el archivo, arrastrarlo a cualquier parte de la pantalla (por ejemplo desde WhatsApp) o pegarlo con Ctrl/Cmd+V. Acepta PDF y fotos (JPG, PNG), de a uno o varios.
+- El sistema lee el comprobante y deja la transacción armada para revisarla y guardarla; no guarda nada solo. Si son varios, los muestra de a uno.
+- Lee transferencias (Banco Patagonia, Mercado Pago, etc.) y echeqs emitidos por CODES. Detecta si es ingreso, egreso o movimiento entre cuentas propias (por el CUIT y las cuentas), la cuenta, el proveedor por CUIT o nombre (si no existe, abre «Nuevo proveedor» con los datos), el número de operación (queda en Referencia), y en los echeqs el número y la fecha de pago.
+- Avisa lo que hay que revisar (centro de costo, concepto, factura) y si el comprobante parece ya cargado (mismo número de operación o de echeq).
+- Función nueva de Supabase `leer_comprobante` (archivos `puente/leer_comprobante.ts` y `puente/comprobante.js`, pruebas en `puente/test_comprobante.mjs`). Solo lee, no escribe en la base. Los PDF del banco con texto se leen sin costo; las fotos y capturas las lee la IA y necesitan el secreto `ANTHROPIC_API_KEY` en Supabase (el mismo del Director). Sin la clave, avisa y los PDF siguen funcionando.
