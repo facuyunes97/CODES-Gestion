@@ -807,3 +807,6 @@ Si falla el guardado de una factura (falta elegir el mes de imputación, dato va
 - Lee transferencias (Banco Patagonia, Mercado Pago, etc.) y echeqs emitidos por CODES. Detecta si es ingreso, egreso o movimiento entre cuentas propias (por el CUIT y las cuentas), la cuenta, el proveedor por CUIT o nombre (si no existe, abre «Nuevo proveedor» con los datos), el número de operación (queda en Referencia), y en los echeqs el número y la fecha de pago.
 - Avisa lo que hay que revisar (centro de costo, concepto, factura) y si el comprobante parece ya cargado (mismo número de operación o de echeq).
 - Función nueva de Supabase `leer_comprobante` (archivos `puente/leer_comprobante.ts` y `puente/comprobante.js`, pruebas en `puente/test_comprobante.mjs`). Solo lee, no escribe en la base. Los PDF del banco con texto se leen sin costo; las fotos y capturas las lee la IA y necesitan el secreto `ANTHROPIC_API_KEY` en Supabase (el mismo del Director). Sin la clave, avisa y los PDF siguen funcionando.
+
+## Codes 2.58 — Subir archivo más discreto
+- En Nueva transacción se sacó el recuadro grande de «Subir comprobante». Ahora hay solo un botón chico «Subir archivo» arriba a la derecha. Arrastrar el comprobante a la pantalla y pegarlo con Ctrl/Cmd+V siguen funcionando igual.
